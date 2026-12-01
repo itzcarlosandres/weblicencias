@@ -15,116 +15,51 @@
     }
 </style>
 
-<!-- Hero Section (Split Dark Matte) -->
-<section class="relative bg-[#09090b] pt-16 pb-24 lg:pt-20 lg:pb-32 overflow-hidden hidden md:block border-b border-zinc-900">
-    <!-- Grid Pattern Background -->
-    <div class="absolute inset-0 opacity-[0.02] animate-grid-slide" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 40px 40px;"></div>
-    
-    <div class="max-w-[1440px] mx-auto px-4 relative z-10">
-        <div class="flex flex-col lg:flex-row gap-12 lg:gap-16 items-center">
-            
-            <!-- Text Side -->
-            <div class="w-full lg:w-5/12 flex flex-col">
-                <div class="inline-flex items-center gap-2 mb-6">
-                    <span class="px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-500 text-[11px] font-bold tracking-wider uppercase border border-amber-500/20 flex items-center gap-2">
-                        <i class="fa-solid fa-bolt"></i> {{ App\Models\Setting::get('hero_badge', 'Entrega Instantánea') }}
-                    </span>
-                </div>
-                <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight tracking-tight" style="font-family: 'Bricolage Grotesque', sans-serif;">
-                    {{ App\Models\Setting::get('hero_title', 'Software original.') }}<br>
-                    <span class="text-zinc-600">{{ App\Models\Setting::get('hero_subtitle', 'Fracción del precio.') }}</span>
-                </h2>
-                
-                <p class="text-zinc-400 mb-8 text-lg font-light max-w-md leading-relaxed">
-                    {{ App\Models\Setting::get('hero_description', 'Obtén la última versión de Windows, Office y otras herramientas con todas las características profesionales desbloqueadas.') }}
-                </p>
-                
-                <ul class="space-y-4 mb-10 text-zinc-300">
-                    <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-amber-500"></i> {{ App\Models\Setting::get('hero_feature_1', 'Activación permanente') }}</li>
-                    <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-amber-500"></i> {{ App\Models\Setting::get('hero_feature_2', 'Claves 100% originales') }}</li>
-                    <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-amber-500"></i> {{ App\Models\Setting::get('hero_feature_3', 'Soporte garantizado') }}</li>
-                </ul>
-            </div>
+@include('pages.partials.home-hero')
 
-            <!-- Featured Products Side -->
-            <div class="w-full lg:w-7/12 relative">
-                <!-- Background decoration for the grid -->
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
-                
-                <div class="grid grid-cols-2 gap-4 sm:gap-5 relative z-10">
-                    @foreach($featuredProducts->take(4) as $product)
-                    <a href="{{ route('products.show', $product->slug) }}" class="group relative bg-zinc-900/60 backdrop-blur-md border border-zinc-800/80 hover:border-amber-500/40 rounded-[20px] p-5 transition-all duration-500 flex flex-col hover:shadow-[0_10px_40px_rgba(245,158,11,0.08)] hover:-translate-y-1">
-                        <div class="flex items-start gap-4">
-                            <div class="w-20 h-20 shrink-0 bg-zinc-950 rounded-2xl overflow-hidden border border-zinc-800 relative shadow-inner">
-                                @if($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-transform duration-700">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center text-3xl">🎮</div>
-                                @endif
-                            </div>
-                            <div class="flex-1 min-w-0 pt-0.5">
-                                <span class="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1.5 block">Destacado</span>
-                                <h3 class="text-zinc-100 font-bold text-sm sm:text-[15px] mb-2 line-clamp-2 leading-snug group-hover:text-amber-400 transition-colors">{{ $product->name }}</h3>
-                                <div class="flex items-end gap-2 mt-auto">
-                                    <span class="text-white font-black text-xl tracking-tight">{{ currency_format($product->discounted_price) }}</span>
-                                    @if($product->has_discount)
-                                        <span class="text-zinc-600 text-[11px] line-through font-medium mb-1">{{ currency_format($product->compare_price) }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                    @endforeach
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-<!-- Categories Strip (Marcas) - Floating Over Hero -->
-<style>
-    .brands-scroll::-webkit-scrollbar { height: 4px; }
-    .brands-scroll::-webkit-scrollbar-track { background: #e5e7eb; border-radius: 99px; }
-    .brands-scroll::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 99px; }
-    @media (min-width: 768px) {
-        .brands-scroll::-webkit-scrollbar { height: 0; }
-    }
-</style>
 <div class="max-w-[1440px] mx-auto px-4 relative z-30 mt-6 md:-mt-16">
-    <div class="relative">
-        {{-- Gradient fade on right edge (mobile only) --}}
-        <div class="absolute right-0 top-0 bottom-4 w-16 bg-gradient-to-l from-white/95 to-transparent z-10 rounded-r-3xl pointer-events-none md:hidden"></div>
-        {{-- Swipe hint arrow --}}
-        <div class="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex items-center gap-1 text-blue-400 md:hidden" style="margin-top:-8px">
-            <span class="text-[10px] font-bold uppercase tracking-wider opacity-70">ver</span>
-            <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-            </svg>
+    <section class="home-brands" aria-labelledby="home-brands-title">
+        <div class="home-brands__intro">
+            <div>
+                <h2 id="home-brands-title">Explora por marca</h2>
+                <p>Encuentra tus favoritas</p>
+            </div>
+            <span class="home-brands__hint" aria-hidden="true">Desliza <span>→</span></span>
         </div>
-        <div class="brands-scroll bg-white/80 backdrop-blur-xl rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-white flex items-center justify-between overflow-x-auto gap-8 px-6 py-6 sm:px-10 pb-5">
+        <div class="home-brands__scroll" role="region" aria-label="Marcas disponibles" tabindex="0">
             @if(isset($brands) && $brands->count() > 0)
                 @foreach($brands as $brand)
-                <a href="{{ route('products.index', ['brand' => $brand->slug]) }}" class="flex flex-col items-center gap-3 min-w-[80px] group">
-                    <div class="w-16 h-16 sm:w-16 sm:h-16 rounded-2xl border border-gray-100 bg-white shadow-sm flex items-center justify-center p-3 sm:p-4 group-hover:border-blue-400 group-hover:shadow-[0_8px_25px_rgba(37,99,235,0.15)] group-hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
-                        <div class="absolute inset-0 bg-blue-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                @php
+                    $brandIcon = match (\Illuminate\Support\Str::slug($brand->name)) {
+                        'microsoft' => 'fa-brands fa-microsoft',
+                        'playstation' => 'fa-brands fa-playstation',
+                        'spotify' => 'fa-brands fa-spotify',
+                        'steam' => 'fa-brands fa-steam',
+                        'xbox' => 'fa-brands fa-xbox',
+                        'adobe' => 'fa-solid fa-palette',
+                        'bitdefender', 'kaspersky', 'norton' => 'fa-solid fa-shield-halved',
+                        'netflix' => 'fa-solid fa-tv',
+                        default => 'fa-solid fa-tag',
+                    };
+                @endphp
+                <a href="{{ route('products.index', ['brand' => $brand->slug]) }}" class="home-brands__item">
+                    <span class="home-brands__mark" aria-hidden="true">
                         @if($brand->icon)
-                            <i class="{{ $brand->icon }} text-2xl text-blue-500 relative z-10 group-hover:scale-110 transition-transform duration-300"></i>
+                            <i class="{{ $brand->icon }}"></i>
                         @elseif($brand->logo)
-                            <img src="{{ asset('storage/' . $brand->logo) }}" class="w-full h-full object-contain relative z-10 group-hover:scale-110 transition-transform duration-300">
+                            <img src="{{ asset('storage/' . $brand->logo) }}" alt="" loading="lazy">
                         @else
-                            <span class="text-sm font-black text-gray-500 relative z-10">{{ substr($brand->name, 0, 2) }}</span>
+                            <i class="{{ $brandIcon }}"></i>
                         @endif
-                    </div>
-                    <span class="text-[11px] sm:text-[12px] font-black text-gray-800 uppercase tracking-wider group-hover:text-blue-600 transition-colors">{{ $brand->name }}</span>
+                    </span>
+                    <span class="home-brands__name">{{ $brand->name }}</span>
                 </a>
                 @endforeach
             @else
-                <!-- Placeholder if no brands exist -->
-                <div class="w-full text-center text-gray-500 text-sm">No hay marcas configuradas.</div>
+                <p class="home-brands__empty">No hay marcas configuradas.</p>
             @endif
         </div>
-    </div>
+    </section>
 </div>
 
 <!-- Main Content Area -->
@@ -157,86 +92,10 @@
         </a>
         @endif
         
-        <!-- Section: Top Ofertas -->
-        @if($topDeals->count() > 0)
-        <div id="deals" class="mb-14 scroll-mt-24">
-            <div class="flex items-center justify-between mb-5">
-                <div class="flex items-center gap-3">
-                    <h2 class="text-2xl font-black text-gray-900 tracking-tight">Top Ofertas</h2>
-                    <span class="bg-red-500 text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-sm">Hasta 15% OFF</span>
-                </div>
-            </div>
+        @include('pages.partials.home-deals', ['topDeals' => $topDeals])
 
-            <!-- Top Deals Layout: Hero + Grid -->
-            <div class="flex flex-col lg:flex-row gap-4">
-                
-                @if($topDeals->first())
-                <!-- Small Hero (First Item) -->
-                <div class="w-full lg:w-1/3 shrink-0">
-                    <a href="{{ route('products.show', $topDeals->first()->slug) }}" class="block h-full bg-gradient-to-br from-gray-900 to-[#12141d] rounded-2xl p-6 relative overflow-hidden group hover:shadow-xl hover:shadow-blue-500/10 transition-all border border-gray-800">
-                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 group-hover:scale-105 transition-transform duration-700"></div>
-                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-500/20 blur-3xl rounded-full"></div>
-                        
-                        <div class="relative z-10 flex flex-col h-full">
-                            <span class="inline-block bg-blue-600 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest w-fit mb-6">Promoción Estrella</span>
-                            
-                            <div class="w-32 h-32 mx-auto bg-white/5 rounded-2xl border border-white/10 flex items-center justify-center p-4 shadow-2xl mb-6 group-hover:-translate-y-2 transition-transform duration-500">
-                                @if($topDeals->first()->image)
-                                    <img src="{{ asset('storage/' . $topDeals->first()->image) }}" class="w-full h-full object-contain drop-shadow-xl">
-                                @else
-                                    <i class="fa-solid fa-fire text-5xl text-blue-500"></i>
-                                @endif
-                            </div>
 
-                            <div class="mt-auto">
-                                <h3 class="text-white font-bold text-lg leading-tight mb-3 line-clamp-2">{{ $topDeals->first()->name }}</h3>
-                                <div class="flex items-end justify-between">
-                                    <div>
-                                        <div class="text-gray-400 text-xs line-through mb-0.5">{{ currency_format($topDeals->first()->price) }}</div>
-                                        <div class="text-blue-400 font-black text-2xl">{{ currency_format($topDeals->first()->discounted_price) }}</div>
-                                    </div>
-                                    <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-white group-hover:bg-blue-600 transition-colors">
-                                        <i class="fa-solid fa-arrow-right"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                @endif
-
-                <!-- Small Grid for the rest -->
-                <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                    @foreach($topDeals->skip(1)->take(8) as $product)
-                    <a href="{{ route('products.show', $product->slug) }}" class="bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-lg p-3 flex flex-col group transition-all relative overflow-hidden">
-                        <!-- Discount Badge -->
-                        @if($product->effective_discount > 0)
-                        <div class="absolute top-2 left-2 bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm z-10">
-                            -{{ $product->effective_discount }}%
-                        </div>
-                        @endif
-
-                        <div class="w-full aspect-square bg-gray-50 rounded-lg mb-3 flex items-center justify-center overflow-hidden">
-                            @if($product->image)
-                                <img src="{{ asset('storage/' . $product->image) }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-                            @else
-                                <i class="fa-solid fa-box text-3xl text-gray-300"></i>
-                            @endif
-                        </div>
-                        <div class="mt-auto">
-                            <h4 class="text-xs font-bold text-gray-800 line-clamp-2 mb-2 group-hover:text-blue-600 transition-colors">{{ $product->name }}</h4>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-sm font-black text-gray-900">{{ currency_format($product->discounted_price) }}</span>
-                                <span class="text-[9px] text-gray-400 line-through">{{ currency_format($product->price) }}</span>
-                            </div>
-                        </div>
-                    </a>
-                    @endforeach
-                </div>
-
-            </div>
-        </div>
-        @endif
+        @include('pages.partials.home-categories')
 
         <!-- Section: Últimos descubiertos -->
         <div class="mb-14">
@@ -244,9 +103,9 @@
                 <h2 class="text-xl font-bold text-gray-900">Últimos descubiertos</h2>
                 <a href="{{ route('products.index') }}" class="text-xs font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-full hover:bg-blue-100 transition-colors">Mostrar más</a>
             </div>
-            <div class="grid {{ $gridClass }} gap-3 sm:gap-4">
+            <div class="home-products-grid">
                 @foreach($latestProducts as $product)
-                <x-product-card :product="$product" />
+                <x-home-product-card :product="$product" />
                 @endforeach
             </div>
         </div>
@@ -284,14 +143,14 @@
         </div>
 
         <!-- Section: Los más vendidos -->
-        <div class="mb-14">
+        <div id="mas-vendidos" class="mb-14">
             <div class="flex items-center justify-between mb-5">
                 <h2 class="text-xl font-bold text-gray-900">Los más vendidos</h2>
                 <a href="{{ route('products.index', ['sort' => 'best_selling']) }}" class="text-xs font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-full hover:bg-blue-100 transition-colors">Mostrar más</a>
             </div>
-            <div class="grid {{ $gridClass }} gap-3 sm:gap-4">
+            <div class="home-products-grid">
                 @foreach($bestsellerProducts as $product)
-                <x-product-card :product="$product" :badge="'#' . $loop->iteration . ' HOT'" />
+                <x-home-product-card :product="$product" :badge="'#' . $loop->iteration . ' HOT'" />
                 @endforeach
             </div>
         </div>

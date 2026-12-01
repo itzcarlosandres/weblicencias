@@ -1,201 +1,62 @@
 @extends('layouts.app')
-
-@section('title', 'Carrito de Compras | TodoKeys')
-
+@section('title', 'Tu carrito | TodoKeys')
 @section('content')
-<style>
-    body { background-color: #f5f5f5 !important; color: #333 !important; }
-</style>
-
-<div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 lg:py-16">
-    
-    <div class="mb-8">
-        <h1 class="text-3xl font-black text-gray-900 uppercase tracking-tight">Tu Carrito</h1>
-        <p class="text-gray-500 mt-2">Revisa tus productos antes de finalizar la compra.</p>
-    </div>
-
-    @if(count($cart) > 0)
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Cart Items -->
-        <div class="lg:col-span-2 space-y-4">
-            @foreach($cart as $item)
-            <div class="bg-white rounded-[20px] p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 shadow-[0_2px_10px_rgb(0,0,0,0.02)] border border-gray-100 relative group">
-                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-blue-50/50 text-blue-500 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-inner border border-blue-100/50">
-                    <i class="fa-solid fa-box-open opacity-50"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex justify-between items-start mb-1">
-                        <h3 class="font-bold text-gray-900 text-lg truncate pr-4">{{ $item['name'] }}</h3>
-                        <button onclick="removeItem({{ $item['product_id'] }})" class="text-gray-300 hover:text-red-500 transition-colors" title="Eliminar">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+<div class="cart-page">
+    <div class="cart-page__inner">
+        <nav class="cart-page__breadcrumb" aria-label="Ruta de navegación"><a href="{{ route('home') }}">Inicio</a><span aria-hidden="true">/</span><span>Carrito</span></nav>
+        <header class="cart-page__heading"><div><h1>Tu carrito<span>.</span></h1><p>Revisa tu selección antes de continuar.</p></div><a href="{{ route('products.index') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Seguir comprando</a></header>
+        <div id="cart-feedback" class="cart-page__feedback" role="status" aria-live="polite" hidden></div>
+        @if(count($cart))
+        <div class="cart-page__layout">
+            <section class="cart-page__list" aria-labelledby="cart-items-heading">
+                @php($itemCount = array_sum(array_column($cart, 'quantity')))
+                <div class="cart-page__list-head"><h2 id="cart-items-heading">Tus productos</h2><span>{{ $itemCount }} {{ $itemCount === 1 ? 'artículo' : 'artículos' }}</span></div>
+                @foreach($cart as $item)
+                <article class="cart-page__item">
+                    <a href="{{ route('products.show', $item['slug']) }}" class="cart-page__image">@if(!empty($item['image']))<img src="{{ asset('storage/' . $item['image']) }}" alt="">@else<i class="fa-solid fa-box-open" aria-hidden="true"></i>@endif</a>
+                    <div class="cart-page__item-main"><span class="cart-page__item-type">{{ match($item['type'] ?? '') { 'subscription' => 'Suscripción', 'license' => 'Licencia', 'account' => 'Cuenta', default => 'Producto digital' } }}</span><h3><a href="{{ route('products.show', $item['slug']) }}">{{ $item['name'] }}</a></h3><span class="cart-page__digital"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Producto digital</span>
+                        <div class="cart-page__item-bottom"><div class="cart-page__quantity" aria-label="Cantidad de {{ $item['name'] }}"><button type="button" onclick="updateQuantity({{ $item['product_id'] }}, {{ $item['quantity'] - 1 }})" aria-label="Reducir cantidad de {{ $item['name'] }}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button><span>{{ $item['quantity'] }}</span><button type="button" onclick="updateQuantity({{ $item['product_id'] }}, {{ $item['quantity'] + 1 }})" aria-label="Aumentar cantidad de {{ $item['name'] }}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div><button type="button" class="cart-page__remove" onclick="removeItem({{ $item['product_id'] }})"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Eliminar</button></div>
                     </div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-key text-gray-300 mr-1"></i> {{ ucfirst($item['type']) }}</p>
-                    
-                    <div class="flex flex-wrap items-center justify-between gap-4">
-                        <div class="flex items-baseline gap-2">
-                            <span class="font-black text-2xl text-gray-900">{{ currency_format($item['price']) }}</span>
-                            @if($item['original_price'] > $item['price'])
-                            <span class="text-sm text-gray-400 line-through font-medium">{{ currency_format($item['original_price']) }}</span>
-                            @endif
-                        </div>
-                        
-                        <!-- Quantity Control -->
-                        <div class="flex items-center bg-gray-50 rounded-xl p-1 border border-gray-200">
-                            <button onclick="updateQuantity({{ $item['product_id'] }}, {{ $item['quantity'] - 1 }})" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-white hover:shadow-sm hover:text-blue-600 transition-all">
-                                <i class="fa-solid fa-minus text-xs"></i>
-                            </button>
-                            <span class="w-10 text-center font-bold text-gray-900">{{ $item['quantity'] }}</span>
-                            <button onclick="updateQuantity({{ $item['product_id'] }}, {{ $item['quantity'] + 1 }})" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-white hover:shadow-sm hover:text-blue-600 transition-all">
-                                <i class="fa-solid fa-plus text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
+                    <div class="cart-page__price"><strong>{{ currency_format($item['price'] * $item['quantity']) }}</strong>@if($item['quantity'] > 1)<small>{{ currency_format($item['price']) }} c/u</small>@endif @if($item['original_price'] > $item['price'])<del>{{ currency_format($item['original_price'] * $item['quantity']) }}</del>@endif</div>
+                </article>
+                @endforeach
+                <div class="cart-page__note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Los productos digitales se entregan electrónicamente después de la compra.</span></div>
+            </section>
+            <aside class="cart-page__summary" aria-labelledby="cart-summary-heading"><h2 id="cart-summary-heading">Resumen del pedido</h2><p>Todo listo para continuar.</p>
+                <div class="cart-page__coupon">
+                    @if($couponCode)<div class="cart-page__coupon-applied"><span><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ $couponCode }}</span><button type="button" onclick="removeCoupon()" aria-label="Quitar cupón">Quitar</button></div>
+                    @else<label for="coupon-input">¿Tienes un cupón?</label><form onsubmit="event.preventDefault(); applyCoupon()"><input id="coupon-input" autocomplete="off" placeholder="Código de descuento"><button type="submit">Aplicar</button></form>@endif
                 </div>
-            </div>
-            @endforeach
+                <div class="cart-page__totals"><div><span>Subtotal</span><strong>{{ currency_format($subtotal) }}</strong></div>@if($discount > 0)<div class="cart-page__discount"><span>Descuento</span><strong>−{{ currency_format($discount) }}</strong></div>@endif @if($tax > 0)<div><span>Impuestos</span><strong>{{ currency_format($tax) }}</strong></div>@endif<div class="cart-page__total"><span>Total</span><strong>{{ currency_format($total) }}</strong></div></div>
+                <a class="cart-page__checkout" href="{{ route('checkout.index') }}">Continuar al pago <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><div class="cart-page__secure"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Revisa tu pedido antes de pagar</div>
+            </aside>
         </div>
-
-        <!-- Order Summary -->
-        <div class="lg:col-span-1">
-            <div class="bg-white rounded-[20px] p-6 sm:p-8 shadow-[0_2px_10px_rgb(0,0,0,0.02)] border border-gray-100 sticky top-24">
-                <h2 class="text-xl font-black text-gray-900 mb-6 uppercase tracking-tight">Resumen</h2>
-
-                <!-- Coupon -->
-                <div class="mb-6">
-                    @if($couponCode)
-                    <div class="flex items-center justify-between p-4 bg-green-50 rounded-xl border border-green-100">
-                        <div class="flex items-center gap-2 text-green-600 font-bold">
-                            <i class="fa-solid fa-tag"></i> {{ $couponCode }}
-                        </div>
-                        <button onclick="removeCoupon()" class="text-green-600 hover:text-red-500 transition-colors"><i class="fa-solid fa-times"></i></button>
-                    </div>
-                    @else
-                    <div class="flex gap-2">
-                        <input type="text" id="coupon-input" placeholder="Código de cupón" class="flex-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
-                        <button onclick="applyCoupon()" class="px-5 py-3 bg-gray-900 hover:bg-blue-600 text-white text-sm font-bold rounded-xl transition-colors shadow-md">Aplicar</button>
-                    </div>
-                    @endif
-                </div>
-
-                <div class="space-y-4 border-t border-gray-100 pt-6">
-                    <div class="flex justify-between text-gray-500 font-medium">
-                        <span>Subtotal</span>
-                        <span class="text-gray-900">{{ currency_format($subtotal) }}</span>
-                    </div>
-                    @if($discount > 0)
-                    <div class="flex justify-between text-green-600 font-bold">
-                        <span>Descuento</span>
-                        <span>-{{ currency_format($discount) }}</span>
-                    </div>
-                    @endif
-                    @if($tax > 0)
-                    <div class="flex justify-between text-gray-500 font-medium">
-                        <span>Impuestos</span>
-                        <span class="text-gray-900">{{ currency_format($tax) }}</span>
-                    </div>
-                    @endif
-                    
-                    <div class="flex justify-between items-center border-t border-gray-100 pt-6 mt-6">
-                        <span class="text-lg font-medium text-gray-500">Total</span>
-                        <span class="text-3xl font-black text-gray-900">{{ currency_format($total) }}</span>
-                    </div>
-                </div>
-
-                <a href="{{ route('checkout.index') }}" class="block w-full mt-8 bg-blue-600 hover:bg-blue-700 text-white text-center py-4 rounded-xl font-bold text-lg shadow-lg shadow-blue-500/20 transition-all hover:-translate-y-1">
-                    Continuar al Pago
-                </a>
-
-                <a href="{{ route('products.index') }}" class="block text-center mt-5 text-sm font-bold text-gray-400 hover:text-gray-900 transition-colors uppercase tracking-wider">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> Seguir Comprando
-                </a>
-            </div>
-        </div>
+        @else
+        <div class="cart-page__empty"><span><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></span><h2>Tu carrito está vacío</h2><p>Descubre licencias y productos digitales para lo que necesitas.</p><a class="cart-page__checkout" href="{{ route('products.index') }}">Explorar productos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+        @endif
+        @if($offers->isNotEmpty())
+        <section class="cart-page__offers" aria-labelledby="offers-heading"><div class="cart-page__offers-heading"><div><h2 id="offers-heading">Ofertas que podrían interesarte<span>.</span></h2><p>Descubre más productos con precios especiales.</p></div><a href="{{ route('products.index') }}">Ver todos los productos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="cart-page__offer-grid">@foreach($offers as $offer) @php($referencePrice = $offer->compare_price > $offer->discounted_price ? $offer->compare_price : $offer->price) <article class="cart-page__offer"><a class="cart-page__offer-image" href="{{ route('products.show', $offer->slug) }}">@if($offer->image)<img src="{{ asset('storage/' . $offer->image) }}" alt="">@else<i class="fa-solid fa-box-open" aria-hidden="true"></i>@endif @if($referencePrice > $offer->discounted_price)<span>−{{ round((1 - $offer->discounted_price / $referencePrice) * 100) }}%</span>@endif</a><div class="cart-page__offer-content"><h3><a href="{{ route('products.show', $offer->slug) }}">{{ $offer->name }}</a></h3><div class="cart-page__offer-price"><strong>{{ currency_format($offer->discounted_price) }}</strong>@if($referencePrice > $offer->discounted_price)<del>{{ currency_format($referencePrice) }}</del>@endif</div><form method="POST" action="{{ route('cart.add') }}">@csrf<input type="hidden" name="product_id" value="{{ $offer->id }}"><button type="submit"><i class="fa-solid fa-plus" aria-hidden="true"></i> Añadir al carrito</button></form></div></article>@endforeach</div>
+        </section>
+        @endif
     </div>
-    @else
-    <div class="bg-white rounded-[30px] p-12 text-center shadow-sm border border-gray-100 max-w-2xl mx-auto mt-10">
-        <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center text-4xl text-gray-300 mx-auto mb-6">
-            <i class="fa-solid fa-cart-shopping"></i>
-        </div>
-        <h3 class="text-2xl font-black text-gray-900 mb-2 uppercase">Tu carrito está vacío</h3>
-        <p class="text-gray-500 mb-8">Parece que aún no has añadido ningún producto fantástico.</p>
-        <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-4 rounded-xl transition-all shadow-lg shadow-blue-500/20 hover:-translate-y-1">
-            Explorar Catálogo <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
-    @endif
 </div>
-
 @push('scripts')
 <script>
-function updateQuantity(productId, quantity) {
-    fetch('{{ route("cart.update") }}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-            'Accept': 'application/json',
-        },
-        body: JSON.stringify({ product_id: productId, quantity: quantity })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) location.reload();
-    });
+async function cartRequest(url, method, body) {
+    const feedback = document.getElementById('cart-feedback');
+    feedback.hidden = true;
+    try {
+        const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'No se pudo actualizar el carrito. Inténtalo de nuevo.');
+        location.reload();
+    } catch (error) { feedback.textContent = error.message || 'No se pudo actualizar el carrito. Inténtalo de nuevo.'; feedback.hidden = false; feedback.scrollIntoView({ block: 'nearest' }); }
 }
-
-function removeItem(productId) {
-    if (confirm('¿Eliminar este producto del carrito?')) {
-        fetch('{{ route("cart.remove") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                'Accept': 'application/json',
-            },
-            body: JSON.stringify({ product_id: productId })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) location.reload();
-        });
-    }
-}
-
-function applyCoupon() {
-    const code = document.getElementById('coupon-input').value;
-    fetch('{{ route("cart.coupon") }}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-            'Accept': 'application/json',
-        },
-        body: JSON.stringify({ code: code })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            location.reload();
-        } else {
-            alert(data.message);
-        }
-    });
-}
-
-function removeCoupon() {
-    fetch('{{ route("cart.coupon.remove") }}', {
-        method: 'DELETE',
-        headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-            'Accept': 'application/json',
-        }
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) location.reload();
-    });
-}
+function updateQuantity(productId, quantity) { cartRequest(@json(route('cart.update')), 'POST', { product_id: productId, quantity }); }
+function removeItem(productId) { cartRequest(@json(route('cart.remove')), 'POST', { product_id: productId }); }
+function applyCoupon() { const code = document.getElementById('coupon-input').value.trim(); if (!code) { const feedback = document.getElementById('cart-feedback'); feedback.textContent = 'Escribe un código de cupón.'; feedback.hidden = false; return; } cartRequest(@json(route('cart.coupon')), 'POST', { code }); }
+function removeCoupon() { cartRequest(@json(route('cart.coupon.remove')), 'DELETE'); }
 </script>
 @endpush
 @endsection

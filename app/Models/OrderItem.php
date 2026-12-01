@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class OrderItem extends Model
 {
@@ -34,6 +35,11 @@ class OrderItem extends Model
     public function license(): BelongsTo
     {
         return $this->belongsTo(License::class);
+    }
+
+    public function deliveredLicenses(): BelongsToMany
+    {
+        return $this->belongsToMany(License::class, 'order_item_licenses')->withTimestamps();
     }
 
     public function getTotalAttribute(): float

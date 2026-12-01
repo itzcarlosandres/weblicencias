@@ -16,10 +16,14 @@
 <div class="premium-block">
     <div class="premium-block-title">{{ $item->product_name }}</div>
     <div class="premium-block-value">
-        {{ $item->license?->key ?? 'Procesando o no aplica clave' }}
+        @if($item->license?->delivery_type === 'account' || $item->quantity > 1)
+            Consulta tus entregas en tu panel de cliente.
+        @else
+            {{ $item->license?->key ?? 'Procesando o no aplica clave' }}
+        @endif
     </div>
     <div style="font-size: 11px; color: #64748B; margin-top: 12px; text-align: center;">
-        Copia esta clave de activación e ingrésala en el software oficial.
+        {{ $item->license?->delivery_type === 'account' || $item->quantity > 1 ? 'Inicia sesión para consultar tus entregas.' : 'Copia esta clave de activación e ingrésala en el software oficial.' }}
     </div>
 </div>
 @endforeach

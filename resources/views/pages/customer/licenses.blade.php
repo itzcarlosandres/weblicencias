@@ -44,11 +44,16 @@
             </div>
         </div>
         <div class="mt-4 bg-gray-50 rounded-xl p-4">
-            <div class="text-xs text-text-muted mb-1.5">Clave de activación</div>
-            @if($license->is_revealed)
+            <div class="text-xs text-text-muted mb-1.5">{{ $license->delivery_type === 'account' ? 'Cuenta digital' : 'Clave de activación' }}</div>
+            @if($license->delivery_type === 'account')
+                <div class="flex flex-col gap-2 bg-white px-4 py-3 rounded-lg border border-gray-200" id="account-container-{{ $license->id }}">
+                    <span>Credenciales protegidas</span>
+                    <button type="button" onclick="revealAccount({{ $license->id }}, this)" class="btn-primary py-1.5 px-4 text-xs self-start">Revelar cuenta</button>
+                </div>
+            @elseif($license->is_revealed)
                 <div class="font-mono text-sm font-bold text-text-primary bg-white px-4 py-3 rounded-lg border border-gray-200 select-all flex items-center justify-between">
                     <span>{{ $license->key }}</span>
-                    <button onclick="navigator.clipboard.writeText('{{ $license->key }}'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar', 2000)" class="text-primary-500 hover:text-primary-600 text-xs font-semibold shrink-0 ml-4">Copiar</button>
+                    <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent); this.textContent='Copiado';" class="text-primary-500 hover:text-primary-600 text-xs font-semibold shrink-0 ml-4">Copiar</button>
                 </div>
             @else
                 <div class="flex items-center gap-4 bg-white px-4 py-3 rounded-lg border border-gray-200" id="license-container-{{ $license->id }}">
@@ -97,6 +102,30 @@
 
 @push('scripts')
 <script>
+async function revealAccount(id, button) {
+    button.disabled = true;
+    try {
+        const response = await fetch('{{ route("customer.licenses.reveal", ":id") }}'.replace(':id', id), {
+            method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }, cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('No se pudieron mostrar las credenciales.');
+        const data = await response.json();
+        const container = document.getElementById(`account-container-${id}`);
+        container.replaceChildren();
+        for (const [label, value] of [['Usuario', data.credentials.username], ['Contraseña', data.credentials.password]]) {
+            const row = document.createElement('div');
+            row.textContent = `${label}: ${value}`;
+            row.className = 'text-sm break-all select-all';
+            container.appendChild(row);
+        }
+    } catch (error) {
+        button.disabled = false;
+        const message = document.createElement('span');
+        message.setAttribute('role', 'alert');
+        message.textContent = 'No se pudo revelar la cuenta. Inténtalo de nuevo.';
+        button.parentNode.appendChild(message);
+    }
+}
 function revealLicense(licenseId, btn) {
     if (confirm('¿Estás seguro de que deseas revelar esta clave?')) {
         const originalText = btn.innerHTML;
@@ -114,12 +143,16 @@ function revealLicense(licenseId, btn) {
         .then(data => {
             if (data.success) {
                 const container = document.getElementById(`license-container-${licenseId}`);
-                container.outerHTML = `
-                    <div class="font-mono text-sm font-bold text-text-primary bg-white px-4 py-3 rounded-lg border border-gray-200 select-all flex items-center justify-between">
-                        <span>${data.key}</span>
-                        <button onclick="navigator.clipboard.writeText('${data.key}'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar', 2000)" class="text-primary-500 hover:text-primary-600 text-xs font-semibold shrink-0 ml-4">Copiar</button>
-                    </div>
-                `;
+                container.replaceChildren();
+                const key = document.createElement('span');
+                key.textContent = data.key;
+                key.className = 'font-mono text-sm font-bold break-all select-all';
+                const copy = document.createElement('button');
+                copy.type = 'button';
+                copy.textContent = 'Copiar';
+                copy.className = 'text-primary-500 text-xs font-semibold ml-auto';
+                copy.addEventListener('click', () => navigator.clipboard.writeText(data.key));
+                container.append(key, copy);
             } else {
                 alert('Error al revelar la licencia. Intenta de nuevo.');
                 btn.innerHTML = originalText;

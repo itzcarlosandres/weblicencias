@@ -1,0 +1,27 @@
+/* TodoKeys admin: restrained surfaces for long operational sessions. */
+:root { --tk-surface: #171a20; --tk-border: rgba(255,255,255,.085); --tk-muted: #a7adb9; }
+.fi-body { background: #101216; }
+.fi-topbar { border-bottom: 1px solid var(--tk-border); }
+.fi-topbar nav { background: #14161b; }
+.fi-sidebar { border-right: 1px solid var(--tk-border); background: #121419; }
+.fi-sidebar-header { background: #14161b; }
+.fi-sidebar-group-label { color: var(--tk-muted); font-size: .68rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.fi-sidebar-item-btn { border-radius: .65rem; min-height: 2.65rem; transition: background-color .16s ease, color .16s ease; }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: rgba(232,85,46,.13); box-shadow: inset 3px 0 #e8552e; }
+.fi-header-heading { letter-spacing: -.035em; }
+.fi-main { max-width: 96rem; }
+.fi-section, .fi-ta-ctn, .fi-wi-stats-overview-stat { border: 1px solid var(--tk-border); border-radius: .85rem; box-shadow: 0 10px 28px rgba(0,0,0,.1); }
+.fi-wi-stats-overview-stat { background: linear-gradient(145deg, #1c1f26, #17191f); }
+.fi-wi-stats-overview-stat-value { letter-spacing: -.035em; }
+.fi-ta-header-cell { letter-spacing: .02em; }
+.fi-btn, .fi-input-wrp { border-radius: .6rem; }
+.fi-btn:focus-visible, .fi-sidebar-item-btn:focus-visible { outline: 2px solid #ff9a7d; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .fi-sidebar-item-btn { transition: none; } }
+/* Banderas decorativas junto al nombre accesible de cada país. */
+.region-country-label { display: inline-flex; align-items: center; gap: .5rem; }
+.region-country-label img { display: inline-block; width: 24px; height: 18px; object-fit: cover; border-radius: 3px; flex: none; }
+.product-promotion-toggle { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; color:#a9afbb; cursor:pointer; transition:background-color .15s, color .15s; }
+.product-promotion-toggle.is-active { color:#ffab31; }
+.product-promotion-toggle:hover { background:rgba(255,255,255,.10); color:#ffbd67; }
+.product-promotion-toggle:focus-visible { outline:2px solid #ffab31; outline-offset:2px; }
+.product-promotion-toggle:disabled { opacity:.5; cursor:wait; }

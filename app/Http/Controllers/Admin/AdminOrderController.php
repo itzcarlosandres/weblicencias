@@ -44,7 +44,7 @@ class AdminOrderController extends Controller
             'status' => 'required|in:pending,processing,paid,delivered,cancelled,refunded',
         ]);
 
-        $order->update(['status' => $request->status]);
+        $order->update(['status' => in_array($request->status, ['paid', 'delivered']) ? 'paid' : $request->status]);
 
         if (in_array($request->status, ['paid', 'delivered'])) {
             $deliveryService = app(\App\Services\DeliveryService::class);
@@ -57,6 +57,10 @@ class AdminOrderController extends Controller
     public function removeItem(Request $request, Order $order, $itemId)
     {
         $item = $order->items()->findOrFail($itemId);
+
+        if ($item->deliveredLicenses()->exists() || $item->license?->delivery_type === 'account') {
+            throw \Illuminate\Validation\ValidationException::withMessages(['item' => 'Este producto tiene entregas digitales asociadas y requiere revisión antes de retirarlo.']);
+        }
 
         // Calculate amount to deduct from order total
         $amountToDeduct = $item->price * $item->quantity;
@@ -87,6 +91,9 @@ class AdminOrderController extends Controller
 
     public function destroy(Order $order)
     {
+        if ($order->items()->whereHas('deliveredLicenses')->exists() || $order->items()->whereHas('license', fn ($query) => $query->where('delivery_type', 'account'))->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['order' => 'Este pedido tiene entregas digitales asociadas y requiere revisión antes de eliminarlo.']);
+        }
         // Opcionalmente: liberar licencias asociadas
         foreach ($order->items as $item) {
             if ($item->license_id) {
@@ -104,7 +111,7 @@ class AdminOrderController extends Controller
 
         $order->delete();
 
-        return redirect()->route('admin.orders.index')->with('success', 'Orden eliminada correctamente.');
+        return redirect()->to(\App\Filament\Resources\OrderResource::getUrl('index'))->with('success', 'Orden eliminada correctamente.');
     }
 
     public function sendReminder(Order $order)

@@ -23,15 +23,35 @@ class CartController extends Controller
         $tax = $this->cartService->getTax();
         $total = $this->cartService->getTotal();
         $couponCode = $this->cartService->getCouponCode();
+        $offers = Product::active()->inStock()
+            ->whereNotIn('id', array_keys($cart))
+            ->where(function ($query) {
+                $query->where('is_top_deal', true)
+                    ->orWhere('discount', '>', 0)
+                    ->orWhereColumn('compare_price', '>', 'price');
+            })
+            ->orderByDesc('is_top_deal')->orderByDesc('is_featured')->latest()->limit(4)->get();
 
-        return view('pages.cart', compact('cart', 'subtotal', 'discount', 'tax', 'total', 'couponCode'));
+        return view('pages.cart', compact('cart', 'subtotal', 'discount', 'tax', 'total', 'couponCode', 'offers'));
     }
 
     public function add(Request $request)
     {
-        $product = Product::findOrFail($request->product_id);
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer'],
+            'quantity' => ['sometimes', 'required', 'integer', 'min:1'],
+        ]);
+        $product = Product::findOrFail($validated['product_id']);
+        $quantity = (int) ($validated['quantity'] ?? 1);
+        $existingQuantity = (int) ($this->cartService->getCart()[$product->id]['quantity'] ?? 0);
 
-        $this->cartService->addItem($product, $request->quantity ?? 1);
+        if ($existingQuantity + $quantity > $product->stock) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'quantity' => 'La cantidad solicitada supera el stock disponible, incluyendo las unidades que ya están en tu carrito.',
+            ]);
+        }
+
+        $this->cartService->addItem($product, $quantity);
 
         if ($request->ajax()) {
             return response()->json([
@@ -46,8 +66,23 @@ class CartController extends Controller
 
     public function addBundle(Request $request)
     {
-        $product1 = Product::findOrFail($request->product_id_1);
-        $product2 = Product::findOrFail($request->product_id_2);
+        $validated = $request->validate([
+            'product_id_1' => ['required', 'integer', 'different:product_id_2'],
+            'product_id_2' => ['required', 'integer'],
+        ]);
+        $product1 = Product::where('is_active', true)->findOrFail($validated['product_id_1']);
+        $product2 = Product::where('is_active', true)->findOrFail($validated['product_id_2']);
+        $cart = $this->cartService->getCart();
+        foreach ([$product1, $product2] as $item) {
+            if ($item->stock < 1) {
+                $message = 'Uno de los productos ya no tiene stock disponible.';
+                return $request->ajax() ? response()->json(['success' => false, 'message' => $message], 422) : back()->withErrors(['product' => $message]);
+            }
+            if (isset($cart[$item->id])) {
+                $message = 'Para aplicar el descuento del paquete, primero retira estos productos del carrito.';
+                return $request->ajax() ? response()->json(['success' => false, 'message' => $message], 422) : back()->withErrors(['product' => $message]);
+            }
+        }
 
         // Calculate 15% discount for both
         $this->cartService->addDiscountedItem($product1, 1, 15);

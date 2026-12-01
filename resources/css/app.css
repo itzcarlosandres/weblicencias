@@ -1,4 +1,13 @@
 @import 'tailwindcss';
+@import './home-product-card.css';
+@import './home-hero.css';
+@import './store-navigation.css';
+@import './cart-drawer.css';
+@import './cart-page.css';
+@import './home-categories.css';
+@import './home-brands.css';
+@import './home-deals.css';
+@import './product-detail.css';
 @plugin "@tailwindcss/typography";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

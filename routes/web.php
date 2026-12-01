@@ -97,7 +97,7 @@ Route::prefix('mi-cuenta')->name('customer.')->middleware('auth')->group(functio
     Route::get('/pedidos', [CustomerController::class, 'orders'])->name('orders');
     Route::get('/pedidos/{order}', [CustomerController::class, 'ordersShow'])->name('orders.show');
     Route::get('/licencias', [CustomerController::class, 'licenses'])->name('licenses');
-    Route::post('/licencias/{license}/reveal', [CustomerController::class, 'revealLicense'])->name('licenses.reveal');
+    Route::post('/licencias/{license}/reveal', [CustomerController::class, 'revealLicense'])->middleware('throttle:30,1')->name('licenses.reveal');
     Route::get('/tickets', [CustomerController::class, 'tickets'])->name('tickets');
     Route::post('/tickets', [CustomerController::class, 'ticketsStore'])->name('tickets.store');
     Route::get('/tickets/{ticket}', [CustomerController::class, 'ticketsShow'])->name('tickets.show');
@@ -109,99 +109,23 @@ Route::prefix('mi-cuenta')->name('customer.')->middleware('auth')->group(functio
 });
 
 // Admin routes
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('products', \App\Http\Controllers\Admin\AdminProductController::class)->except(['show']);
-    Route::resource('attributes', \App\Http\Controllers\Admin\AdminAttributeController::class)->only(['index', 'store', 'destroy']);
-    Route::post('/products/{product}/import-licenses', [\App\Http\Controllers\Admin\AdminProductController::class, 'importLicenses'])->name('products.import-licenses');
-    Route::post('/products/{product}/toggle-featured', [\App\Http\Controllers\Admin\AdminProductController::class, 'toggleFeatured'])->name('products.toggle-featured');
-    Route::post('/products/{product}/toggle-bundle', [\App\Http\Controllers\Admin\AdminProductController::class, 'toggleBundle'])->name('products.toggle-bundle');
-    Route::post('/products/{product}/toggle-bestseller', [\App\Http\Controllers\Admin\AdminProductController::class, 'toggleBestSeller'])->name('products.toggle-bestseller');
-    Route::post('/products/{product}/toggle-topdeal', [\App\Http\Controllers\Admin\AdminProductController::class, 'toggleTopDeal'])->name('products.toggle-topdeal');
-    Route::resource('orders', \App\Http\Controllers\Admin\AdminOrderController::class)->only(['index', 'show', 'destroy']);
-    Route::post('/orders/{order}/status', [\App\Http\Controllers\Admin\AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
-    Route::delete('/orders/{order}/items/{item}', [\App\Http\Controllers\Admin\AdminOrderController::class, 'removeItem'])->name('orders.remove-item');
-    Route::post('/orders/{order}/send-reminder', [\App\Http\Controllers\Admin\AdminOrderController::class, 'sendReminder'])->name('orders.send-reminder');
-
-    // Reviews
-    Route::resource('reviews', \App\Http\Controllers\Admin\AdminReviewController::class)->only(['index', 'destroy']);
-    Route::post('/reviews/{review}/toggle', [\App\Http\Controllers\Admin\AdminReviewController::class, 'toggle'])->name('reviews.toggle');
-
-    // Coupons
-    Route::resource('coupons', \App\Http\Controllers\Admin\AdminCouponController::class)->except(['show']);
-
-    // Referrals
-    Route::get('/referrals', [\App\Http\Controllers\Admin\AdminReferralController::class, 'index'])->name('referrals.index');
-
-    // Mail Preview
-    Route::get('/preview-assigned-email', function () {
-        $license = \App\Models\License::with('product')->first();
-        if (!$license) {
-            return "No hay licencias en la base de datos para mostrar la prueba.";
-        }
+Route::get('/admin/email-preview/{type}', function (string $type) {
+    $user = new \App\Models\User(['name' => 'Usuario de ejemplo', 'email' => 'ejemplo@example.com']);
+    if ($type === 'welcome') return new \App\Mail\WelcomeEmail($user);
+    if ($type === 'reset') return (new \App\Notifications\CustomResetPasswordNotification('token-de-ejemplo'))->toMail($user)->render();
+    if ($type === 'license') {
+        $product = new \App\Models\Product(['name' => 'Producto de ejemplo']);
+        $license = new \App\Models\License(['key' => 'EJEMPLO-SIN-VALOR', 'status' => 'available']);
+        $license->setRelation('product', $product);
         return new \App\Mail\LicenseManuallyAssignedMail($license);
-    });
+    }
+    abort(404);
+})->middleware(['auth', 'role:admin'])->name('admin.email-preview');
 
-    Route::get('/preview-welcome', function () {
-        $user = \App\Models\User::first() ?? \App\Models\User::factory()->make(['name' => 'Demo Usuario', 'email' => 'demo@todokeys.com']);
-        return new \App\Mail\WelcomeEmail($user);
-    });
+// Keep saved links to the previous address working without exposing another panel.
+Route::get('/admin-nuevo/{path?}', function (?string $path = null) {
+    $target = '/admin'.($path === null ? '' : '/'.$path);
+    $query = request()->getQueryString();
+    return redirect()->to($target.($query ? '?'.$query : ''), 302);
+})->where('path', '.*');
 
-    Route::get('/preview-reset', function () {
-        $user = \App\Models\User::first() ?? \App\Models\User::factory()->make(['name' => 'Demo Usuario', 'email' => 'demo@todokeys.com']);
-        return (new \App\Notifications\CustomResetPasswordNotification('fake-token-123'))->toMail($user)->render();
-    });
-
-    // Users
-    Route::resource('users', \App\Http\Controllers\Admin\AdminUserController::class)->only(['index', 'show']);
-    Route::post('/users/{user}/points', [\App\Http\Controllers\Admin\AdminUserController::class, 'addPoints'])->name('users.add-points');
-    Route::post('/users/{user}/wallet', [\App\Http\Controllers\Admin\AdminUserController::class, 'adjustWallet'])->name('users.adjust-wallet');
-
-    // Blacklist
-    Route::resource('blacklist', \App\Http\Controllers\Admin\AdminBlacklistController::class)->only(['index', 'store', 'destroy']);
-
-    // Categories
-    Route::resource('categories', \App\Http\Controllers\Admin\AdminCategoryController::class)->except(['show']);
-
-    // Brands
-    Route::resource('brands', \App\Http\Controllers\Admin\AdminBrandController::class)->except(['show']);
-
-    // Badges
-    Route::resource('badges', \App\Http\Controllers\Admin\AdminBadgeController::class)->except(['show']);
-
-    // Coupons
-    Route::resource('coupons', \App\Http\Controllers\Admin\AdminCouponController::class)->except(['show']);
-
-    // Tickets
-    Route::get('/tickets', [\App\Http\Controllers\Admin\AdminTicketController::class, 'index'])->name('tickets.index');
-    Route::get('/tickets/{ticket}', [\App\Http\Controllers\Admin\AdminTicketController::class, 'show'])->name('tickets.show');
-    Route::post('/tickets/{ticket}/status', [\App\Http\Controllers\Admin\AdminTicketController::class, 'updateStatus'])->name('tickets.update-status');
-    Route::post('/tickets/{ticket}/reply', [\App\Http\Controllers\Admin\AdminTicketController::class, 'reply'])->name('tickets.reply');
-    Route::delete('/tickets/{ticket}', [\App\Http\Controllers\Admin\AdminTicketController::class, 'destroy'])->name('tickets.destroy');
-
-    // Licenses
-    Route::get('/licenses/export', [\App\Http\Controllers\Admin\AdminLicenseController::class, 'export'])->name('licenses.export');
-    Route::post('/licenses/{license}/assign', [\App\Http\Controllers\Admin\AdminLicenseController::class, 'assign'])->name('licenses.assign');
-    Route::resource('licenses', \App\Http\Controllers\Admin\AdminLicenseController::class)->only(['index', 'create', 'store', 'destroy']);
-
-    // Reviews
-    Route::get('/reviews', [\App\Http\Controllers\Admin\AdminReviewController::class, 'index'])->name('reviews.index');
-    Route::post('/reviews/{review}/status', [\App\Http\Controllers\Admin\AdminReviewController::class, 'updateStatus'])->name('reviews.update-status');
-    Route::delete('/reviews/{review}', [\App\Http\Controllers\Admin\AdminReviewController::class, 'destroy'])->name('reviews.destroy');
-
-    // Settings
-    Route::get('/configuracion', [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('settings.index');
-    Route::any('/configuracion/guardar', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
-    Route::post('/configuracion/probar-correo', [\App\Http\Controllers\Admin\SettingsController::class, 'testSendMail'])->name('settings.test-email');
-
-    // Blog
-    Route::resource('blog', \App\Http\Controllers\Admin\AdminBlogController::class);
-
-    // Marketing
-    Route::get('/marketing', [\App\Http\Controllers\Admin\AdminMarketingController::class, 'create'])->name('marketing.create');
-    Route::post('/marketing/send', [\App\Http\Controllers\Admin\AdminMarketingController::class, 'send'])->name('marketing.send');
-
-    // IA / Gemini
-    Route::post('/ai/generate-product', [\App\Http\Controllers\Admin\AiController::class, 'generateProductSeo'])->name('ai.generate-product');
-    Route::post('/ai/generate-blog', [\App\Http\Controllers\Admin\AiController::class, 'generateBlogSeo'])->name('ai.generate-blog');
-});

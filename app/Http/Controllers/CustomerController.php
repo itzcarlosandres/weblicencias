@@ -77,6 +77,12 @@ class CustomerController extends Controller
     {
         abort_unless($license->buyer_id === auth()->id(), 403);
 
+        if ($license->delivery_type === 'account') {
+            $license->update(['revealed_at' => $license->revealed_at ?? now()]);
+            return response()->json(['success' => true, 'type' => 'account', 'credentials' => $license->account_credentials])
+                ->header('Cache-Control', 'no-store, private');
+        }
+
         if (!$license->is_revealed) {
             $license->update(['revealed_at' => now()]);
             $license->refresh();

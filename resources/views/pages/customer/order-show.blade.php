@@ -56,7 +56,7 @@
                         <div class="font-bold text-text-primary ">{{ currency_format($item->price * $item->quantity) }}</div>
                         @if($item->license)
                         <div class="text-xs text-green-600 mt-1 font-mono">
-                            {{ $item->license->is_revealed ? substr($item->license->key, 0, 16) . '...' : '••••••••••••••••' }}
+                            {{ $item->license->delivery_type === 'account' ? 'Cuenta digital' : ($item->license->is_revealed ? substr($item->license->key, 0, 16) . '...' : '••••••••••••••••') }}
                         </div>
                         @endif
                     </div>
@@ -77,7 +77,9 @@
                 @foreach($order->items->where('license') as $item)
                 <div class="bg-gray-50 rounded-xl p-4">
                     <div class="text-xs text-text-muted mb-1">{{ $item->product->name }}</div>
-                    @if($item->license->is_revealed)
+                    @if($item->license->delivery_type === 'account' || $item->quantity > 1)
+                        <a class="text-primary-600 underline" href="{{ route('customer.licenses') }}">Consultar entregas en Mis licencias</a>
+                    @elseif($item->license->is_revealed)
                         <div class="font-mono text-sm font-bold text-text-primary bg-white px-4 py-2 rounded-lg border border-gray-200 select-all">
                             {{ $item->license->key }}
                         </div>
@@ -189,11 +191,11 @@ function revealLicense(licenseId, btn) {
         .then(data => {
             if (data.success) {
                 const container = document.getElementById(`license-container-${licenseId}`);
-                container.outerHTML = `
-                    <div class="font-mono text-sm font-bold text-text-primary bg-white px-4 py-2 rounded-lg border border-gray-200 select-all">
-                        ${data.key}
-                    </div>
-                `;
+                container.replaceChildren();
+                const key = document.createElement('div');
+                key.className = 'font-mono text-sm font-bold text-text-primary select-all break-all';
+                key.textContent = data.key;
+                container.appendChild(key);
             } else {
                 alert('Error al revelar la licencia. Intenta de nuevo.');
                 btn.innerHTML = originalText;

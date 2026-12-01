@@ -12,14 +12,17 @@ class License extends Model
 
     protected $fillable = [
         'product_id', 'order_id', 'buyer_id', 'key', 'status',
-        'sold_at', 'used_at', 'revealed_at'
+        'sold_at', 'used_at', 'revealed_at', 'delivery_type', 'account_credentials', 'account_fingerprint'
     ];
 
     protected $casts = [
         'sold_at' => 'datetime',
         'used_at' => 'datetime',
         'revealed_at' => 'datetime',
+        'account_credentials' => 'encrypted:array',
     ];
+
+    protected $hidden = ['account_credentials', 'account_fingerprint'];
 
     public function product(): BelongsTo
     {

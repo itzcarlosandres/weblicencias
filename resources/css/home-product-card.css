@@ -1,0 +1,31 @@
+.home-products-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.home-product-card { --card-ink: #12141a; --card-muted: #666b75; --card-coral: #e8552e; display: flex; flex-direction: column; gap: 12px; min-width: 0; height: 100%; padding: 14px; color: var(--card-ink); background: #fff; border: 1px solid #dedcd3; border-radius: 18px; box-shadow: 0 22px 34px -24px rgba(18,20,26,.4); font-family: 'Manrope', sans-serif; transition: transform .2s ease, box-shadow .2s ease; }
+.home-product-card:hover { transform: translateY(-3px); }
+.home-product-card__media { position: relative; }
+.home-product-card__image-link { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: linear-gradient(180deg,#f8f7f3,#efede6); border-radius: 12px; }
+.home-product-card__image-link img { width: 100%; height: 100%; object-fit: contain; padding: 12%; }
+.home-product-card__pack { position: absolute; inset: 12% 20% 14%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; background: #fff; border: 1px solid #dfddd7; border-radius: 4px; box-shadow: 10px 14px 20px #1f202322; text-align: center; }
+.home-product-card__pack i { color: var(--card-coral); font-size: clamp(25px, 3vw, 50px); }
+.home-product-card__pack small { font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.home-product-card__pack strong { font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
+.home-product-card__discount, .home-product-card__badge { position: absolute; top: 10px; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.home-product-card__discount { right: 10px; color: #267347; background: #d8f5df; }
+.home-product-card__badge { left: 10px; color: #fff; background: #1f2023; }
+.home-product-card__wishlist { position: absolute; right: 10px; bottom: 10px; display: grid; width: 38px; height: 38px; place-items: center; background: #fff; border: 1px solid #dedcd3; border-radius: 50%; cursor: pointer; }
+.home-product-card__content { display: flex; flex: 1; flex-direction: column; gap: 5px; padding: 0 4px; }
+.home-product-card__rating { min-height: 19px; color: #b57510; font-size: 12.5px; font-weight: 700; }
+.home-product-card__rating b { color: var(--card-ink); }
+.home-product-card__review-count { color: var(--card-muted); font-weight: 600; }
+.home-product-card__title { display: -webkit-box; min-height: 2.6em; overflow: hidden; color: var(--card-ink); font-size: 15.5px; font-weight: 800; line-height: 1.3; letter-spacing: -.015em; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.home-product-card__title:hover { text-decoration: none; }
+.home-product-card__content p { overflow: hidden; margin: 0; color: var(--card-muted); font-size: 12px; font-weight: 600; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.home-product-card__footer { display: flex; flex-direction: column; gap: 10px; padding: 0 4px 2px; }
+.home-product-card__prices { display: flex; flex-direction: column; }
+.home-product-card__prices strong { font: 700 22px/1.25 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; }
+.home-product-card__prices del, .home-product-card__prices > span { min-height: 17px; color: var(--card-muted); font-size: 13px; line-height: 17px; }
+.home-product-card__footer button { display: inline-flex; width: 100%; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 6px; color: #fff; background: #1f2023; border: 0; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: background .2s ease; }
+.home-product-card__footer button:hover { background: var(--card-coral); }
+.home-product-card button:disabled { opacity: .65; cursor: wait; }
+.home-product-card :focus-visible { outline: 3px solid #da9525; outline-offset: 3px; }
+@media (max-width: 760px) { .home-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .home-product-card { gap: 10px; padding: 10px; border-radius: 14px; } .home-product-card__pack { inset: 10% 16% 12%; } .home-product-card__pack strong { font-size: 10px; } .home-product-card__title { font-size: 13px; } .home-product-card__prices strong { font-size: 18px; } .home-product-card__footer button { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .home-product-card, .home-product-card__footer button { transition: none; } .home-product-card:hover { transform: none; } }

@@ -83,7 +83,7 @@
         </aside>
 
         <!-- Products Grid -->
-        <div class="flex-1">
+        <div class="flex-1 min-w-0">
             <!-- Header -->
             <div class="flex items-center justify-between mb-6">
                 <div>
@@ -124,7 +124,11 @@
             @if($products->count())
             <div class="grid {{ $layout == 'list' ? 'grid-cols-1' : $gridClass }} gap-5">
                 @foreach($products as $product)
-                <x-product-card :product="$product" :layout="$layout" />
+                @if($layout === 'list')
+                    <x-product-card :product="$product" :layout="$layout" />
+                @else
+                    <x-home-product-card :product="$product" context="catalog" />
+                @endif
                 @endforeach
             </div>
 

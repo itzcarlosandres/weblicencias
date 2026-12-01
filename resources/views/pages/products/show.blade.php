@@ -13,23 +13,45 @@
     $isCollapseEnabled = $collapseHeight > 0;
 @endphp
 
-<div class="{{ $pageMaxWidth }} mx-auto px-4 sm:px-6 lg:px-8 py-6">
+<div class="product-detail {{ $pageMaxWidth }} mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <!-- Breadcrumb -->
     <nav class="flex items-center gap-2 text-[11px] text-gray-500 mb-6 font-medium uppercase tracking-wider">
         <a href="{{ route('home') }}" class="hover:text-blue-600 transition-colors">Inicio</a>
         <span>></span>
         <a href="{{ route('products.index') }}" class="hover:text-blue-600 transition-colors">Productos</a>
         <span>></span>
+        @if($product->category)
         <a href="{{ route('products.index', ['category' => $product->category->slug]) }}" class="hover:text-blue-600 transition-colors">{{ $product->category->name }}</a>
         <span>></span>
+        @endif
         <span class="text-gray-900">{{ $product->name }}</span>
     </nav>
 
+    <section class="product-detail__hero" aria-label="Detalles del producto">
     <!-- Main Header -->
-    <div class="mb-6 flex justify-between items-start">
+    <div class="product-detail__heading mb-6 flex justify-between items-start">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 leading-tight max-w-4xl">{{ $product->name }} - GLOBAL</h1>
-            <div class="flex items-center gap-4 text-sm text-gray-600">
+            <div class="product-detail__eyebrow">
+                @if($product->brand)
+                <span class="product-detail__brand">
+                    @if($product->brand->logo)
+                        <img src="{{ asset('storage/' . $product->brand->logo) }}" alt="" class="product-detail__brand-logo">
+                    @elseif(\Illuminate\Support\Str::slug($product->brand->name) === 'microsoft')
+                        <svg class="product-detail__brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#7fba00" d="M13 1h10v10H13z"/><path fill="#00a4ef" d="M1 13h10v10H1z"/><path fill="#ffb900" d="M13 13h10v10H13z"/></svg>
+                    @elseif($product->brand->icon && preg_match('/\Afa-(?:brands|solid|regular) fa-[a-z0-9-]+\z/', $product->brand->icon))
+                        <i class="{{ $product->brand->icon }}" aria-hidden="true"></i>
+                    @else
+                        @php $brandIcon = match (\Illuminate\Support\Str::slug($product->brand->name)) { 'bitdefender', 'kaspersky', 'norton' => 'fa-solid fa-shield-halved', 'xbox' => 'fa-brands fa-xbox', 'playstation' => 'fa-brands fa-playstation', 'steam' => 'fa-brands fa-steam', 'spotify' => 'fa-brands fa-spotify', default => 'fa-solid fa-tag' }; @endphp
+                        <i class="{{ $brandIcon }}" aria-hidden="true"></i>
+                    @endif
+                    {{ $product->brand->name }}
+                </span>
+                @endif
+                @php $instantDelivery = in_array(strtolower(\Illuminate\Support\Str::ascii(trim($product->delivery_time ?? ''))), ['instantanea', 'inmediata'], true); @endphp
+                <span class="product-detail__availability {{ $product->stock > 0 ? '' : 'product-detail__availability--out' }}"><span aria-hidden="true"></span>{{ $product->stock > 0 ? ($instantDelivery ? 'En stock · entrega inmediata' : 'En stock') : 'Agotado temporalmente' }}</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 leading-tight max-w-4xl">{{ $product->name }}</h1>
+            <div class="product-detail__rating flex items-center gap-4 text-sm text-gray-600">
                 <div class="flex items-center gap-1">
                     <div class="flex text-yellow-400">
                         @php
@@ -44,7 +66,7 @@
                         @endphp
                         
                         @for($i = 1; $i <= 5; $i++)
-                        <svg class="w-4 h-4 {{ $i <= round($avgRating) ? 'fill-current' : 'text-gray-300' }}" viewBox="0 0 20 20">
+                        <svg class="w-4 h-4 fill-current {{ $i <= round($avgRating) ? 'text-amber-400' : 'text-gray-300' }}" viewBox="0 0 20 20" aria-hidden="true">
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                         </svg>
                         @endfor
@@ -56,7 +78,6 @@
                 <span>{{ $ratingText }}</span>
             </div>
         </div>
-        <livewire:wishlist-button :product="$product" :key="'wishlist-'.$product->id" class="p-2 border border-gray-200 rounded-full hover:bg-gray-100 transition-colors text-gray-400 group" />
     </div>
 
     <!-- 3 Column Layout -->
@@ -64,10 +85,10 @@
         <!-- Col 1: Image -->        <div class="w-full lg:w-[320px] shrink-0">
             <div class="relative rounded-2xl overflow-hidden shadow-sm border border-gray-200 bg-white aspect-[3/4] flex items-center justify-center">
                 @if($product->image)
-                    <img src="{{ asset('storage/' . $product->image) }}" class="w-full h-full object-cover">
+                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
                 @else
                     <!-- Mockup de portada -->
-                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-purple-900 flex flex-col items-center justify-center p-6 text-center">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
                         @if($product->brand && $product->brand->logo)
                             <img src="{{ asset('storage/' . $product->brand->logo) }}" class="w-20 h-20 object-contain mb-4 filter drop-shadow-lg">
                         @else
@@ -83,170 +104,20 @@
         </div>
 
         <!-- Col 2: Info (Middle) -->
-        <div class="flex-1 min-w-0">
-            <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm mb-6">
-                <!-- Detalles de activación grid -->
-                <div class="grid grid-cols-2 gap-y-6 gap-x-4">
-                    @php
-                        $platformsRaw = $product->platform ?? '';
-                        $platformList = array_filter(array_map('trim', explode(',', $platformsRaw)));
-
-                        $getPlatformIcon = function(string $p, string $size = 'w-5 h-5'): string {
-                            $k = strtolower($p);
-                            return match(true) {
-                                str_contains($k, 'window') => '<svg viewBox="0 0 24 24" fill="currentColor" class="'.$size.' text-[#0078D4]" title="Windows"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>',
-                                str_contains($k, 'mac') || str_contains($k, 'apple') => '<svg viewBox="0 0 24 24" fill="currentColor" class="'.$size.' text-gray-700" title="macOS"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
-                                str_contains($k, 'android') => '<svg viewBox="0 0 24 24" fill="currentColor" class="'.$size.' text-[#3DDC84]" title="Android"><path d="M17.523 15.341c-.523 0-.946-.425-.946-.95s.423-.95.946-.95c.525 0 .95.425.95.95s-.425.95-.95.95m-11.046 0c-.525 0-.95-.425-.95-.95s.425-.95.95-.95c.523 0 .946.425.946.95s-.423.95-.946.95m11.404-6.461l1.896-3.285c.105-.18.045-.41-.133-.516-.18-.106-.41-.046-.517.133l-1.92 3.324C15.49 7.67 13.8 7.193 12 7.193c-1.8 0-3.49.477-4.207 1.343L5.873 5.212c-.106-.179-.337-.239-.517-.133-.178.106-.238.336-.133.516l1.896 3.285C4.976 10.092 3.808 12.006 3.808 14.05h16.384c0-2.044-1.168-3.958-2.311-5.17"/></svg>',
-                                str_contains($k, 'ios') || str_contains($k, 'iphone') => '<svg viewBox="0 0 24 24" fill="currentColor" class="'.$size.' text-gray-500" title="iOS"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
-                                str_contains($k, 'steam') => '<svg viewBox="0 0 24 24" fill="currentColor" class="'.$size.' text-[#1b2838]" title="Steam"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.606 0 11.979 0z"/></svg>',
-                                str_contains($k, 'playstation') || str_contains($k, 'ps4') || str_contains($k, 'ps5') => '<svg viewBox="0 0 24 24" fill="currentColor" class="'.$size.' text-[#003087]" title="PlayStation"><path d="M8.984 2.596v14.477l3.921 1.237V6.237c0-.78.34-1.31.882-1.145.71.23.852 1.014.852 1.794v5.268c2.416 1.246 4.228-.155 4.228-3.498 0-3.44-1.197-4.98-4.625-6.06-1.147-.353-3.138-.82-4.258-1.001M2.187 17.037c-1.201.693-1.254 1.676-.12 2.195l3.401 1.517c1.135.505 2.986.398 4.12-.243l7.864-4.568c1.201-.694 1.253-1.677.12-2.196l-3.402-1.516c-1.134-.507-2.985-.399-4.12.242l-7.863 4.569z"/></svg>',
-                                str_contains($k, 'xbox') => '<svg viewBox="0 0 24 24" fill="currentColor" class="'.$size.' text-[#107C10]" title="Xbox"><path d="M4.102 4.104C5.877 2.293 8.065 1.16 10.37.785c-.812 1.028-1.616 2.27-2.217 3.661-.603 1.395-.98 2.852-1.081 4.212C5.663 7.09 4.668 5.537 4.102 4.104M3.386 5.07C2.35 6.696 1.74 8.58 1.68 10.6c.15 2.078.835 3.998 1.957 5.598.068-2.074.432-3.95.97-5.463.537-1.51 1.23-2.634 1.94-3.16-.505-.87-1.485-1.773-3.16-2.505M2.24 17.49c1.386 2.134 3.492 3.73 5.95 4.448-1.035-1.31-1.97-2.943-2.636-4.74-.533-1.464-.834-2.965-.903-4.343-1.03.947-1.808 2.625-2.411 4.635m8.384 4.822c.45.034.907.053 1.368.053.461 0 .918-.019 1.368-.053-1.368-1.217-1.368-3.527 0-4.744-.45.034-.907.053-1.368.053-.461 0-.918-.019-1.368-.053 1.368 1.217 1.368 3.527 0 4.744m5.214-.374c2.458-.718 4.564-2.314 5.95-4.448-.603-2.01-1.381-3.688-2.411-4.635-.069 1.378-.37 2.879-.903 4.343-.666 1.797-1.601 3.43-2.636 4.74m2.922-7.427c-.07 2.074-.433 3.95-.971 5.463-.536 1.51-1.23 2.634-1.94 3.16.506.87 1.485 1.773 3.16 2.505 1.037-1.626 1.647-3.51 1.707-5.53-.15-2.078-.835-3.998-1.956-5.598m-1.362-9.407c-1.675.732-2.655 1.635-3.16 2.505.71.526 1.403 1.65 1.94 3.16.538 1.513.902 3.39.97 5.463 1.122-1.6 1.807-3.52 1.957-5.598-.1-1.36-.477-2.817-1.08-4.212-.602-1.391-1.405-2.633-2.217-3.661M9.63.785C7.325 1.16 5.137 2.293 3.362 4.104c-.566 1.433-1.56 2.986-2.97 4.554 1.675-.732 2.655-1.635 3.16-2.505.71.526 1.403 1.65 1.94 3.16.538 1.513.902 3.39.97 5.463-1.122-1.6-1.807-3.52-1.957-5.598.1-1.36.477-2.817 1.08-4.212.602-1.391 1.405-2.633 2.217-3.661"/></svg>',
-                                str_contains($k, 'linux') => '<svg viewBox="0 0 24 24" fill="currentColor" class="'.$size.' text-gray-800" title="Linux"><path d="M12.504 0c-.155 0-.315.008-.48.021C7.576.336 3.76 3.55 3.02 7.85c-.01.05-.02.1-.03.15-.009.05-.02.1-.027.153a7.77 7.77 0 0 0-.09 1.173c0 3.29 1.663 6.184 4.166 7.892-.47.336-.87.8-1.065 1.43-.254.845.025 1.87.737 2.568.71.7 1.737.949 2.616.64.55-.196 1.008-.585 1.26-1.073.238-.462.28-1.006.116-1.52.17.033.336.062.508.087a7.57 7.57 0 0 0 .93.065 8.02 8.02 0 0 0 .882-.05c.14.476.402.88.752 1.163a2.33 2.33 0 0 0 1.4.484c.317 0 .636-.065.934-.196.64-.276 1.094-.813 1.27-1.5.176-.688.02-1.42-.422-1.942.98-.5 1.842-1.226 2.511-2.118.56.04 1.06-.227 1.347-.684.27-.43.31-.97.11-1.456-.13-.312-.35-.59-.64-.785-.32-.21-.7-.3-1.1-.245.11-.5.17-1.01.17-1.53 0-4.187-3.408-7.59-7.617-7.59"/></svg>',
-                                str_contains($k, 'multi') || str_contains($k, 'multiplat') => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="'.$size.' text-violet-500" title="Multiplataforma"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
-                                default => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="'.$size.' text-gray-500"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>',
-                            };
-                        };
-                    @endphp
-
-                    {{-- Plataforma: ícono genérico a la izquierda, iconos de plataforma debajo del label --}}
-                    <div class="flex gap-3">
-                        {{-- Círculo izquierdo: ícono genérico de monitor/plataforma --}}
-                        <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center shrink-0 border border-gray-100">
-                            <svg class="w-5 h-5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
-                        </div>
-                        {{-- Lado derecho: label + iconos de plataforma --}}
-                        <div>
-                            <div class="text-[11px] text-gray-500 font-semibold uppercase tracking-wider mb-1.5">Plataforma</div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                @if(count($platformList) > 0)
-                                    @foreach($platformList as $pl)
-                                        <span title="{{ $pl }}">{!! $getPlatformIcon($pl, 'w-5 h-5') !!}</span>
-                                    @endforeach
-                                @else
-                                    {!! $getPlatformIcon('pc', 'w-5 h-5') !!}
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="flex gap-3">
-                        <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center shrink-0 border border-gray-100">
-                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="text-[11px] text-gray-500 font-semibold uppercase tracking-wider">Puede activarse en</div>
-                            <div class="text-sm font-bold text-green-600 flex items-center gap-1">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                {{ $product->region ?? 'Global' }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-3">
-                        <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center shrink-0 border border-gray-100">
-                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-                        </div>
-                        <div>
-                            <div class="text-[11px] text-gray-500 font-semibold uppercase tracking-wider">Tipo</div>
-                            <div class="text-sm font-bold text-gray-900">{{ $product->activation_method ?? 'Digital Key' }}</div>
-                        </div>
-                    </div>
-                    
-                    <div class="flex gap-3">
-                        <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center shrink-0 border border-gray-100">
-                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <div>
-                            <div class="text-[11px] text-gray-500 font-semibold uppercase tracking-wider">Entrega</div>
-                            <div class="text-sm font-bold text-gray-900">{{ $product->delivery_time ?? 'Inmediata' }}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-6 pt-4 border-t border-gray-100 text-xs text-gray-500">
-                    <p class="mb-1"><strong>Aviso:</strong> Este producto se entregará de forma digital. No recibirás ningún artículo físico en tu domicilio.</p>
-                    <a href="javascript:void(0)" onclick="scrollToRequirements()" class="text-blue-600 hover:underline">Comprobar requisitos del sistema</a>
-                </div>
-            </div>
-
-            <!-- Ofertas de paquetes exclusivos (Dynamic Bundle) -->
-            @php
-                $bundleProduct = isset($relatedProducts) && $relatedProducts->count() > 0 
-                                ? $relatedProducts->random() 
-                                : \App\Models\Product::where('id', '!=', $product->id)->inRandomOrder()->first();
-            @endphp
-            
-            @if($bundleProduct)
-            <div class="flex items-center gap-3 mb-4 mt-10">
-                <h3 class="text-lg font-bold text-gray-900">Ofertas de paquetes exclusivos</h3>
-                <span class="inline-flex items-center gap-1 bg-gradient-to-r from-[#ff5e00] to-[#ff9100] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider animate-bounce shadow-lg shadow-orange-500/30">
-                    <i class="fa-solid fa-fire"></i> ¡Hot Deal!
-                </span>
-            </div>
-            
-            <div class="bg-gradient-to-br from-white to-blue-50/50 rounded-[20px] border border-blue-100 p-4 shadow-sm flex items-center justify-between mb-8 gap-3 group hover:shadow-md transition-shadow relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl"></div>
-                
-                <div class="flex items-center gap-2.5 shrink-0 relative z-10">
-                    <div class="w-12 h-16 bg-white rounded-lg flex items-center justify-center shrink-0 overflow-hidden relative shadow-sm border border-gray-100 p-0.5">
-                        @if($product->image)
-                            <img src="{{ asset('storage/' . $product->image) }}" class="w-full h-full object-cover rounded-md">
-                        @else
-                            <i class="fa-solid fa-gamepad text-gray-300 text-lg"></i>
-                        @endif
-                    </div>
-                    <span class="text-base text-blue-400 font-medium shrink-0">+</span>
-                    <div class="w-12 h-16 bg-white rounded-lg flex items-center justify-center shrink-0 overflow-hidden relative shadow-sm border border-gray-100 p-0.5">
-                        @if($bundleProduct->image)
-                            <img src="{{ asset('storage/' . $bundleProduct->image) }}" class="w-full h-full object-cover rounded-md">
-                        @else
-                            <i class="fa-solid fa-gamepad text-gray-300 text-lg"></i>
-                        @endif
-                    </div>
-                </div>
-                
-                <div class="min-w-0 flex-1 relative z-10 px-3">
-                    <div class="text-[12px] sm:text-[13px] font-bold text-gray-900 leading-snug mb-1 line-clamp-2" title="{{ $product->name }} + {{ $bundleProduct->name }}">
-                        {{ $product->name }} <span class="text-blue-600">+ {{ $bundleProduct->name }}</span>
-                    </div>
-                    <div class="text-[9px] text-green-700 font-black bg-green-50 px-1.5 py-0.5 rounded border border-green-150 uppercase tracking-wide inline-block">
-                        Ahorras 15%
-                    </div>
-                </div>
-                
-                <div class="flex flex-col items-end gap-2 shrink-0 relative z-10 pl-4 border-l border-blue-100/60 min-w-[100px]">
-                    @php
-                        $combinedPrice = $product->discounted_price + $bundleProduct->discounted_price;
-                        $bundlePrice = $combinedPrice * 0.85; // 15% discount for the bundle
-                    @endphp
-                    <div class="text-right shrink-0">
-                        <div class="text-[10px] text-gray-400 line-through font-medium leading-none mb-0.5">{{ currency_format($combinedPrice) }}</div>
-                        <div class="text-[17px] font-black text-blue-600 tracking-tight leading-none">{{ currency_format($bundlePrice) }}</div>
-                    </div>
-                    <button onclick="addBundleToCart(this, {{ $product->id }}, {{ $bundleProduct->id }})" class="w-full px-3.5 py-1.5 bg-blue-600 text-white text-[11px] font-bold rounded-lg hover:bg-blue-700 shadow-md shadow-blue-600/10 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-1 shrink-0">
-                        <i class="fa-solid fa-cart-plus text-[10px]"></i> <span>Añadir</span>
-                    </button>
-                </div>
-            </div>
-            @endif
+        <div class="product-detail__info flex-1 min-w-0">
+            @include('pages.products.partials.product-specifications', ['product' => $product])
+            @include('pages.products.partials.bundle-offer', ['product' => $product, 'relatedProducts' => $relatedProducts])
         </div>
 
         <!-- Col 3: Buy Box (Right side) -->
         <div class="w-full lg:w-[320px] shrink-0">
-            <div class="bg-white rounded-2xl border border-blue-200 shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-6 sticky top-24">
+            <div class="product-detail__buy bg-white rounded-2xl border border-blue-200 shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-6 sticky top-24">
+                @if(($weeklySales ?? 0) >= 5)
+                    <div class="product-detail__demand"><i class="fa-solid fa-fire" aria-hidden="true"></i><span>En alta demanda esta semana</span></div>
+                @endif
                 <div class="flex items-start justify-between mb-2">
-                    <span class="inline-flex items-center gap-1 bg-purple-100 text-purple-700 text-xs font-bold px-2 py-1 rounded">
-                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        Oferta Destacada
-                    </span>
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
-                        <i class="fa-regular fa-eye text-blue-500"></i>
-                        <span class="text-red-500">{{ rand(1, 10) }}</span> viéndolo
-                    </div>
+                    <span class="product-detail__price-label">Precio del producto</span>
+                    <livewire:wishlist-button :product="$product" :key="'wishlist-'.$product->id" class="product-detail__save" />
                 </div>
                 
                 <div class="mb-6">
@@ -257,7 +128,7 @@
                             $strikePrice = ($product->compare_price && $product->compare_price > $product->price)
                                 ? $product->compare_price
                                 : null;
-                            $pct = $product->effective_discount;
+                            $pct = $strikePrice ? (1 - $product->discounted_price / $strikePrice) * 100 : 0;
                         @endphp
                         @if($strikePrice)
                         <span class="text-sm text-gray-400 line-through">{{ currency_format($strikePrice) }}</span>
@@ -285,11 +156,22 @@
                 </div>
 
                 <div class="space-y-3 mb-6">
+                    <p id="product-cart-status" class="product-detail__status" role="status" aria-live="polite"></p>
                     @if($product->stock > 0)
+                    <div class="product-detail__quantity">
+                        <label for="product-quantity">Cantidad</label>
+                        <div class="product-detail__stepper">
+                            <button type="button" aria-label="Reducir cantidad" onclick="changeProductQuantity(-1)">−</button>
+                            <input id="product-quantity" type="number" min="1" max="{{ $product->stock }}" value="1" inputmode="numeric">
+                            <button type="button" aria-label="Aumentar cantidad" onclick="changeProductQuantity(1)">+</button>
+                        </div>
+                    </div>
                     <button onclick="addToCart(this, {{ $product->id }})" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3.5 px-4 rounded-xl transition-colors shadow-sm shadow-blue-600/30 flex items-center justify-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         Añadir al carrito
                     </button>
+                    <button type="button" onclick="addToCart(this, {{ $product->id }}, true)" class="product-detail__buy-now"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Comprar ahora</button>
+                    <p class="product-detail__checkout-note">Continuarás al pago con los productos de tu carrito.</p>
                     @else
                     <div class="bg-red-50 text-red-600 p-3 rounded-lg text-sm font-bold text-center border border-red-100 mb-3">
                         <i class="fa-solid fa-triangle-exclamation mr-1"></i> Agotado temporalmente
@@ -315,15 +197,18 @@
                     @endif
                 </div>
 
-                <div class="pt-4 border-t border-gray-100 flex items-center justify-center gap-2 text-xs text-gray-500">
-                    <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    Pagos seguros
-                    <span class="px-1 text-gray-300">•</span>
-                    Entrega instantánea
-                </div>
+                <ul class="product-detail__assurances" aria-label="Entrega y garantía">
+                    <li><span class="product-detail__assurance-icon" aria-hidden="true"><i class="fa-regular fa-envelope"></i></span><span>Entrega digital con aviso por correo</span></li>
+                    @if((int) $product->warranty_days > 0)
+                    <li><span class="product-detail__assurance-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span><span>Garantía de activación de {{ $product->warranty_days }} {{ (int) $product->warranty_days === 1 ? 'día' : 'días' }}</span></li>
+                    @endif
+                    <li><span class="product-detail__assurance-icon" aria-hidden="true"><i class="fa-solid fa-rotate"></i></span><span>Reemplazo o reembolso <a href="{{ route('legal.refunds') }}">según condiciones</a></span></li>
+                </ul>
             </div>
         </div>
     </div>
+    </section>
+
 
     <!-- Artículos destacados (Carousel Mockup) -->
     <div class="mt-16 mb-8">
@@ -367,7 +252,7 @@
                         @if($product->important_note)
                             {!! $product->important_note !!}
                         @else
-                            <p>Este producto es una clave digital global. No requiere VPN para su activación. Revisa los requisitos de tu cuenta antes de comprar.</p>
+                            <p>Revisa los requisitos y las condiciones de activación antes de comprar.</p>
                         @endif
                     </div>
                 </div>
@@ -537,7 +422,7 @@
     </div>
 
     <!-- Mobile Floating Add to Cart Bar -->
-    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-200/80 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] z-50">
+    <div class="product-detail__mobile-bar lg:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-200/80 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] z-50">
         <div class="flex items-center justify-between gap-4 max-w-7xl mx-auto">
             <div class="shrink-0">
                 <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Precio</div>
@@ -561,7 +446,22 @@
 
 @push('scripts')
 <script>
-function addToCart(btn, productId) {
+function changeProductQuantity(delta) {
+    const input = document.getElementById('product-quantity');
+    const current = Number.parseInt(input.value, 10) || 1;
+    input.value = Math.min(Number(input.max), Math.max(1, current + delta));
+}
+
+function addToCart(btn, productId, buyNow = false) {
+    const input = document.getElementById('product-quantity');
+    const quantity = Number(input?.value || 1);
+    const status = document.getElementById('product-cart-status');
+    if (!Number.isInteger(quantity) || quantity < 1 || (input && quantity > Number(input.max))) {
+        status.textContent = 'Selecciona una cantidad válida dentro del stock disponible.';
+        input?.focus();
+        return;
+    }
+    status.textContent = '';
     const originalText = btn.innerHTML;
     btn.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Añadiendo...';
     btn.disabled = true;
@@ -574,16 +474,18 @@ function addToCart(btn, productId) {
             'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
         },
-        body: JSON.stringify({ product_id: productId, quantity: 1 })
+        body: JSON.stringify({ product_id: productId, quantity })
     })
-    .then(res => res.json())
+    .then(async res => { const data = await res.json(); if (!res.ok) throw new Error(data.message || 'No se pudo añadir el producto'); return data; })
     .then(data => {
+        if (!data.success) throw new Error('No se pudo añadir el producto');
         if (data.success) {
             // Check if Livewire is defined, if not dispatch standard event
             if (typeof Livewire !== 'undefined') {
                 Livewire.dispatch('cartUpdated');
             }
             window.dispatchEvent(new CustomEvent('cart-updated', { detail: { count: data.count } }));
+            if (buyNow) { window.location.href = '{{ route("checkout.index") }}'; return; }
             
             btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> ¡Añadido!';
             btn.classList.add('bg-green-600', 'hover:bg-green-700');
@@ -603,12 +505,13 @@ function addToCart(btn, productId) {
         console.error('Error:', error);
         btn.innerHTML = originalText;
         btn.disabled = false;
-        alert('Hubo un problema al agregar el producto al carrito.');
+        status.textContent = error.message || 'No se pudo añadir al carrito. Inténtalo de nuevo.';
     });
 }
 
 function addBundleToCart(btn, prod1, prod2) {
     const originalText = btn.innerHTML;
+    document.getElementById('bundle-cart-status').textContent = '';
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Añadiendo...';
     btn.disabled = true;
 
@@ -622,8 +525,9 @@ function addBundleToCart(btn, prod1, prod2) {
         },
         body: JSON.stringify({ product_id_1: prod1, product_id_2: prod2 })
     })
-    .then(res => res.json())
+    .then(async res => { const data = await res.json(); if (!res.ok) throw new Error(data.message || 'No se pudo añadir el paquete'); return data; })
     .then(data => {
+        if (!data.success) throw new Error('No se pudo añadir el paquete');
         if (typeof Livewire !== 'undefined') Livewire.dispatch('cartUpdated');
         window.dispatchEvent(new CustomEvent('cart-updated', { detail: { count: data.count } }));
         
@@ -641,7 +545,7 @@ function addBundleToCart(btn, prod1, prod2) {
         console.error(error);
         btn.innerHTML = originalText;
         btn.disabled = false;
-        alert('Hubo un problema al agregar el paquete al carrito.');
+        document.getElementById('bundle-cart-status').textContent = error.message || 'No se pudo añadir el paquete. Inténtalo de nuevo.';
     });
 }
 

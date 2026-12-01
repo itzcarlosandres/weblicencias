@@ -1,0 +1,33 @@
+.home-deals { margin: 0 0 56px; scroll-margin-top: 140px; font-family: Manrope, sans-serif; }
+.home-deals__heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.home-deals__intro { margin: 0 0 5px; color: #b44226; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.home-deals h2 { margin: 0; color: #12141a; font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(28px, 3vw, 38px); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+.home-deals h2 span { color: #e8552e; }
+.home-deals__subtitle { margin: 7px 0 0; color: #646a72; font-size: 13px; }
+.home-deals__pause { min-height: 40px; padding: 8px 12px; border-radius: 8px; color: #545b65; font-size: 12px; font-weight: 700; cursor: pointer; }
+.home-deals__pause:hover { background: #e9e7e1; color: #12141a; }
+.home-deals__pause:focus-visible, .home-deals__card:focus-visible, .home-deals__track:focus-visible { outline: 3px solid #e8552e; outline-offset: 3px; }
+.home-deals__track { position: relative; display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
+.home-deals__track::-webkit-scrollbar { display: none; }
+.home-deals__track:not(.home-deals__track--single) { cursor: grab; }
+.home-deals__track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.home-deals__track.is-dragging a { cursor: grabbing; }
+.home-deals__slide { flex: 0 0 min(68%, 640px); min-width: 0; scroll-snap-align: start; }
+.home-deals__track--single .home-deals__slide { flex-basis: 100%; }
+.home-deals__card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .8fr); height: 100%; min-height: 250px; overflow: hidden; border-radius: 20px; background: #15171d; color: #fff; text-decoration: none; }
+.home-deals__card:hover { color: #fff; }
+.home-deals__content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(20px, 2.5vw, 28px); }
+.home-deals__tag { padding: 6px 10px; border-radius: 999px; background: #fbe9dc; color: #9b3a1c; font-size: 11px; font-weight: 800; }
+.home-deals__category { margin-top: 22px; color: #c5c3c0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.home-deals__content h3 { max-width: 25ch; margin: 8px 0 16px; color: #fff; font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(21px, 2.2vw, 30px); font-weight: 800; line-height: 1.1; letter-spacing: -.025em; }
+.home-deals__prices { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+.home-deals__prices strong { color: #fff; font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; line-height: 1; }
+.home-deals__prices del { color: #c0c0bf; font-size: 13px; }
+.home-deals__link { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; color: #ffad85; font-size: 13px; font-weight: 800; }
+.home-deals__card:hover .home-deals__link { color: #fff; }
+.home-deals__visual { display: grid; min-width: 0; place-items: center; padding: 24px; background: #e6ded0; }
+.home-deals__image { display: grid; width: min(100%, 175px); aspect-ratio: 1; place-items: center; color: #b9482a; font-size: 40px; }
+.home-deals__image img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+@media (max-width: 700px) { .home-deals__slide { flex-basis: 88%; } .home-deals__card { grid-template-columns: minmax(0, 1fr) minmax(95px, .65fr); min-height: 220px; } .home-deals__visual { padding: 16px; } .home-deals__content { padding: 20px; } .home-deals__content h3 { font-size: 20px; } .home-deals__prices strong { font-size: 24px; } }
+@media (max-width: 380px) { .home-deals__card { grid-template-columns: minmax(0, 1fr) 90px; } .home-deals__visual { padding: 10px; } .home-deals__subtitle { max-width: 25ch; } }
+@media (prefers-reduced-motion: reduce) { .home-deals__track { scroll-behavior: auto; } }

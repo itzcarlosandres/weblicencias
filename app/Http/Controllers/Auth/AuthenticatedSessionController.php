@@ -52,7 +52,7 @@ class AuthenticatedSessionController extends Controller
         $user = Auth::user();
 
         if ($user->hasRole('admin')) {
-            return redirect()->intended(route('admin.dashboard'));
+            return redirect()->intended(route('filament.admin.pages.dashboard'));
         }
 
         return redirect()->intended(route('customer.dashboard'));

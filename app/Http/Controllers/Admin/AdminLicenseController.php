@@ -65,7 +65,7 @@ class AdminLicenseController extends Controller
         
         $imported = $this->licenseService->importLicenses($product, $keys);
 
-        return redirect()->route('admin.licenses.index')
+        return redirect()->to(\App\Filament\Resources\LicenseResource::getUrl('index'))
             ->with('success', "{$imported} licencias importadas correctamente para {$product->name}");
     }
 
@@ -119,7 +119,7 @@ class AdminLicenseController extends Controller
             foreach ($licenses as $license) {
                 $row['ID']  = $license->id;
                 $row['Producto'] = $license->product->name ?? 'N/A';
-                $row['Llave/Código'] = $license->key;
+                $row['Llave/Código'] = $license->delivery_type === 'account' ? '[Cuenta protegida]' : $license->key;
                 $row['Estado'] = $license->status;
                 $row['Vendido en (Fecha)'] = $license->sold_at ? $license->sold_at->format('Y-m-d H:i:s') : 'N/A';
 

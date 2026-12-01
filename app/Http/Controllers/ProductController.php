@@ -6,13 +6,16 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Brand;
 use App\Models\Setting;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::where('is_active', true)->with(['category', 'brand', 'badge']);
+        $query = Product::where('is_active', true)->with(['category', 'brand', 'badge'])
+            ->withCount(['reviews as approved_reviews_count' => fn ($query) => $query->where('is_approved', true)])
+            ->withAvg(['reviews as approved_reviews_avg_rating' => fn ($query) => $query->where('is_approved', true)], 'rating');
 
         // Search
         if ($search = $request->input('search')) {
@@ -125,7 +128,12 @@ class ProductController extends Controller
         $pointsService = app(\App\Services\PointsService::class);
         $pointsEarned = $pointsService->calculatePointsForOrder($product->discounted_price);
 
-        return view('pages.products.show', compact('product', 'relatedProducts', 'pointsEarned'));
+        $weeklySales = (int) OrderItem::query()->where('product_id', $product->id)
+            ->whereHas('order', fn ($query) => $query->whereIn('status', ['paid', 'delivered', 'completed'])
+                ->where('created_at', '>=', now()->subDays(7)))
+            ->sum('quantity');
+
+        return view('pages.products.show', compact('product', 'relatedProducts', 'pointsEarned', 'weeklySales'));
     }
 
     public function liveSearch(Request $request)
@@ -173,7 +181,7 @@ class ProductController extends Controller
     private function getGridClass(int $cols): string
     {
         $mobile = match (true) {
-            $cols <= 2 => 'grid-cols-1',
+            $cols <= 2 => 'grid-cols-2',
             $cols <= 4 => 'grid-cols-2',
             default => 'grid-cols-2',
         };

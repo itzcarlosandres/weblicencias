@@ -28,6 +28,8 @@ class HomeController extends Controller
 
         $latestProducts = Product::where('is_active', true)
             ->with(['category', 'badge'])
+            ->withCount(['reviews as approved_reviews_count' => fn ($query) => $query->where('is_approved', true)])
+            ->withAvg(['reviews as approved_reviews_avg_rating' => fn ($query) => $query->where('is_approved', true)], 'rating')
             ->latest()
             ->limit($featuredCount)
             ->get();
@@ -42,6 +44,8 @@ class HomeController extends Controller
         $bestsellerProducts = Product::where('is_active', true)
             ->where('is_bestseller', true)
             ->with(['category', 'badge'])
+            ->withCount(['reviews as approved_reviews_count' => fn ($query) => $query->where('is_approved', true)])
+            ->withAvg(['reviews as approved_reviews_avg_rating' => fn ($query) => $query->where('is_approved', true)], 'rating')
             ->latest()
             ->limit(10)
             ->get();
@@ -50,6 +54,7 @@ class HomeController extends Controller
 
         $categories = Category::where('is_active', true)
             ->whereNull('parent_id')
+            ->with(['products' => fn ($q) => $q->where('is_active', true)->select('id', 'category_id', 'price', 'discount', 'is_top_deal')])
             ->withCount(['products as products_count' => function ($q) {
                 $q->where('is_active', true);
             }])

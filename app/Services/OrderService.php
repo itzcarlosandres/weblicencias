@@ -82,33 +82,42 @@ class OrderService
 
     public function deliverOrder(Order $order): void
     {
-        $allDelivered = true;
-        foreach ($order->items as $item) {
-            if (!$item->license_id) {
-                $license = License::where('product_id', $item->product_id)
-                    ->where('status', 'available')
-                    ->first();
-
-                if ($license) {
-                    $license->markAsSold($order, $order->user);
-
-                    $item->update(['license_id' => $license->id]);
-
-                    $product = Product::find($item->product_id);
-                    $product->decrement('stock', $item->quantity);
-                    $product->increment('sold_count', $item->quantity);
-                } else {
-                    $allDelivered = false;
-                }
+        DB::transaction(function () use ($order): void {
+            // PHP 8.3 starts SQLite transactions as DEFERRED. Acquire the write lock
+            // before reading inventory so a competing order waits instead of racing.
+            if (DB::connection()->getDriverName() === 'sqlite') {
+                DB::table('orders')->where('id', $order->id)->update(['updated_at' => DB::raw('updated_at')]);
             }
-        }
-
-        if ($allDelivered) {
-            $order->update(['status' => 'delivered']);
-        } else {
-            // Si faltan licencias, lo dejamos como processing
-            $order->update(['status' => 'processing']);
-        }
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $allDelivered = true;
+            foreach ($lockedOrder->items()->lockForUpdate()->get() as $item) {
+                $assigned = $item->deliveredLicenses()->count();
+                // A pre-existing multi-unit line with only the old single link is ambiguous.
+                if ($item->license_id && $assigned === 0) {
+                    if ($item->quantity > 1) { $allDelivered = false; continue; }
+                    $assigned = 1;
+                }
+                $needed = max(0, $item->quantity - $assigned);
+                if ($needed === 0) continue;
+                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
+                if (! $product) { $allDelivered = false; continue; }
+                $licenses = License::where('product_id', $item->product_id)->where('status', 'available')
+                    ->orderBy('id')->lockForUpdate()->limit($needed)->get();
+                if ($licenses->count() < $needed) { $allDelivered = false; continue; }
+                foreach ($licenses as $license) {
+                    $claimed = License::whereKey($license->id)->where('status', 'available')->update([
+                        'order_id' => $lockedOrder->id, 'buyer_id' => $lockedOrder->user_id,
+                        'status' => 'sold', 'sold_at' => now(),
+                    ]);
+                    if (! $claimed) throw new \RuntimeException('La disponibilidad cambió durante la entrega.');
+                    $item->deliveredLicenses()->attach($license->id);
+                }
+                if (! $item->license_id) $item->update(['license_id' => $licenses->first()->id]);
+                $product->update(['stock' => app(LicenseService::class)->getAvailableCount($product), 'sold_count' => $product->sold_count + $needed]);
+            }
+            $lockedOrder->update(['status' => $allDelivered ? 'delivered' : 'processing']);
+        }, 3);
+        $order->refresh();
 
         // Award points for the order only if they haven't been awarded yet
         if ($this->pointsService->isEnabled()) {
