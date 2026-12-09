@@ -1,0 +1,9 @@
+# Mercado Pago Colombia
+
+La integración cobra exclusivamente en COP a una cuenta de vendedor colombiana. El catálogo permanece en USD. Antes de crear un pedido se requiere que el cliente seleccione COP, que la TRM oficial esté vigente y que la tasa mostrada coincida con ella. El importe se redondea a pesos enteros y se guarda con la tasa en el pedido; los pedidos anteriores no se modifican.
+
+En Configuración > Pagos activa Mercado Pago y configura el access token y la firma secreta del webhook. En la aplicación de Mercado Pago, configura las notificaciones de pagos para la URL pública HTTPS `https://TU-DOMINIO/webhook/mercadopago` y copia la firma secreta correspondiente al ambiente. Prueba y producción tienen credenciales y configuración independientes. No se puede recibir el webhook desde Internet en `127.0.0.1`: usa un dominio HTTPS de pruebas. Configura también la URL de la aplicación de Laravel con el dominio público, para que las URL de retorno y notificación sean correctas.
+
+El webhook valida la firma y consulta el pago directamente en Mercado Pago. Solo un pago aprobado con referencia, moneda COP e importe guardado coincidentes puede marcarse como pagado. Una notificación repetida no inicia una segunda entrega. Si Mercado Pago no está disponible se responde con error temporal para permitir el reintento. Los pedidos antiguos sin importe confirmado requieren revisión manual y no se entregan automáticamente.
+
+Antes de habilitar producción, realiza pruebas reales en sandbox con credenciales de prueba, notificaciones simuladas y pagos aprobados, pendientes y rechazados; verifica también las condiciones de IVA aplicables a tu negocio en la documentación de Mercado Pago. Supervisa pedidos pagados o en proceso cuya entrega haya fallado; un reintento de webhook no repite automáticamente una entrega ya iniciada.

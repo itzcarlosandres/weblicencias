@@ -15,6 +15,7 @@ Route::middleware(['guest', 'throttle:10,1'])->group(function () {
     Route::get('reset-password/{token}', function($token) {
         return view('auth.reset-password', ['token' => $token]);
     })->name('password.reset');
+    Route::post('reset-password', [PasswordResetLinkController::class, 'reset'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {

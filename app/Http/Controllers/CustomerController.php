@@ -63,6 +63,15 @@ class CustomerController extends Controller
         return view('pages.customer.order-show', compact('order'));
     }
 
+    public function orderReceipt(Order $order)
+    {
+        abort_unless($order->user_id === auth()->id(), 403);
+
+        $order->load(['items', 'coupon', 'user']);
+
+        return view('pages.customer.order-receipt', compact('order'));
+    }
+
     public function licenses()
     {
         $licenses = auth()->user()->licenses()

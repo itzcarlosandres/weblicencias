@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             '/webhook/wompi',
+            '/webhook/mercadopago',
             '/auth/google/one-tap',
         ]);
     })

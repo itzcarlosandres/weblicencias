@@ -3,7 +3,7 @@
 @section('title', 'Checkout | TodoKeys')
 
 @section('content')
-<div class="max-w-[1200px] mx-auto px-4 py-10">
+<div class="checkout-page max-w-[1200px] mx-auto px-4 py-10">
     <nav class="flex items-center gap-2 text-[13px] font-medium text-gray-400 mb-8">
         <a href="{{ route('home') }}" class="hover:text-blue-600 transition-colors">Inicio</a>
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -12,7 +12,7 @@
         <span class="text-gray-900">Checkout</span>
     </nav>
 
-    <h1 class="text-3xl font-black text-gray-900 tracking-tight mb-8">Finalizar Compra</h1>
+    <header class="checkout-page__header"><div><h1>Finalizar compra</h1><p>Revisa tu pedido y elige cómo quieres pagar.</p></div><a href="{{ route('cart.index') }}">Volver al carrito <span aria-hidden="true">↗</span></a></header>
 
     @if(session('error'))
     <div class="mb-8 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3">
@@ -36,22 +36,23 @@
     </div>
     @endif
 
-    <div class="flex flex-col lg:flex-row gap-8">
+    <div class="checkout-page__layout flex flex-col lg:flex-row gap-8">
         <!-- Payment Form -->
         <div class="flex-1">
-            <div class="bg-white rounded-[20px] shadow-sm border border-gray-100 p-6 md:p-8">
+            <div class="checkout-page__payment bg-white rounded-[20px] shadow-sm border border-gray-100 p-6 md:p-8">
                 <h2 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
                     <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
                         <i class="fa-solid fa-credit-card"></i>
                     </div>
                     Método de Pago
                 </h2>
+                <p class="checkout-page__intro">Selecciona una opción para continuar. El importe y la moneda de cobro pueden variar según el método.</p>
 
-                <form action="{{ route('checkout.process') }}" method="POST" x-data="{ paymentMethod: '{{ $paypalEnabled ? 'paypal' : ($mercadopagoEnabled ? 'mercadopago' : (isset($wompiEnabled) && $wompiEnabled ? 'wompi' : 'wallet')) }}' }">
+                <form action="{{ route('checkout.process') }}" method="POST" x-data="{ paymentMethod: '{{ $paypalEnabled ? 'paypal' : ($mercadopagoEnabled ? 'mercadopago' : ($wompiEnabled ? 'wompi' : ((auth()->user()->wallet_balance ?? 0) >= $total ? 'wallet' : ''))) }}' }">
                     @csrf
 
 
-                    <div class="space-y-4">
+                    <div class="checkout-page__methods space-y-4" role="radiogroup" aria-label="Método de pago">
                         @if($paypalEnabled)
                         <!-- PayPal -->
                         <label class="relative block cursor-pointer">
@@ -63,7 +64,7 @@
                                     </div>
                                     <div>
                                         <div class="font-bold text-gray-900 text-[15px]">PayPal</div>
-                                        <div class="text-[13px] text-gray-500">Paga con tu cuenta o tarjeta</div>
+                                        <div class="text-[13px] text-gray-500">Paga en USD con tu cuenta o tarjeta</div>
                                     </div>
                                 </div>
                                 <div class="w-6 h-6 rounded-full border-2 border-gray-200 peer-checked:border-4 peer-checked:border-blue-500 bg-white transition-all"></div>
@@ -72,6 +73,7 @@
                         @endif
 
                         @if($mercadopagoEnabled)
+                            <p class="text-sm text-gray-500">Mercado Pago Colombia cobra en COP. Selecciona COP para revisar el importe antes de continuar.</p>
                         <!-- Mercado Pago -->
                         <label class="relative block cursor-pointer">
                             <input type="radio" name="payment_method" value="mercadopago" x-model="paymentMethod" class="peer sr-only">
@@ -136,28 +138,10 @@
                         </label>
                     </div>
 
-                    <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="flex flex-col items-center justify-center text-center p-4 bg-gray-50 rounded-xl">
-                            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2 text-lg">
-                                <i class="fa-solid fa-shield-halved"></i>
-                            </div>
-                            <span class="text-[12px] font-bold text-gray-700">Pago 100% Seguro</span>
-                        </div>
-                        <div class="flex flex-col items-center justify-center text-center p-4 bg-gray-50 rounded-xl">
-                            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-2 text-lg">
-                                <i class="fa-solid fa-bolt"></i>
-                            </div>
-                            <span class="text-[12px] font-bold text-gray-700">Entrega Inmediata</span>
-                        </div>
-                        <div class="flex flex-col items-center justify-center text-center p-4 bg-gray-50 rounded-xl">
-                            <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mb-2 text-lg">
-                                <i class="fa-solid fa-headset"></i>
-                            </div>
-                            <span class="text-[12px] font-bold text-gray-700">Soporte 24/7</span>
-                        </div>
-                    </div>
-
+                    <p x-show="paymentMethod === 'paypal'" class="checkout-page__notice" role="status"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>PayPal cobrará <strong>USD {{ number_format($total, 2, '.', ',') }}</strong>. El importe del pedido está expresado en dólares.</span></p>
+                    <p x-cloak x-show="!paymentMethod" class="checkout-page__notice" role="status">No hay un método de pago disponible para este pedido.</p>
                     <button type="submit" 
+                        :disabled="!paymentMethod"
                         :class="{
                             'bg-[#0070ba] hover:bg-[#003087] shadow-[0_4px_14px_0_rgba(0,112,186,0.39)] hover:shadow-[0_6px_20px_rgba(0,112,186,0.23)]': paymentMethod === 'paypal',
                             'bg-[#009ee3] hover:bg-[#008bd1] shadow-[0_4px_14px_0_rgba(0,158,227,0.39)] hover:shadow-[0_6px_20px_rgba(0,158,227,0.23)]': paymentMethod === 'mercadopago',
@@ -165,7 +149,7 @@
                             'bg-amber-500 hover:bg-amber-600 shadow-[0_4px_14px_0_rgba(245,158,11,0.39)] hover:shadow-[0_6px_20px_rgba(245,158,11,0.23)]': paymentMethod === 'points',
                             'bg-emerald-500 hover:bg-emerald-600 shadow-[0_4px_14px_0_rgba(16,185,129,0.39)] hover:shadow-[0_6px_20px_rgba(16,185,129,0.23)]': paymentMethod === 'wallet'
                         }"
-                        class="w-full mt-8 text-white font-bold py-4 px-6 rounded-xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-3 text-[16px]">
+                        class="checkout-page__submit w-full mt-8 text-white font-bold py-4 px-6 rounded-xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-3 text-[16px]">
                         
                         <i x-show="paymentMethod === 'paypal'" class="fa-brands fa-paypal text-xl"></i>
                         <i x-show="paymentMethod === 'mercadopago'" class="fa-solid fa-handshake text-xl"></i>
@@ -174,10 +158,10 @@
                         <i x-show="paymentMethod === 'wallet'" class="fa-solid fa-wallet text-xl"></i>
                         
                         <span x-text="
-                            paymentMethod === 'paypal' ? 'Pagar con PayPal • {{ currency_format($total) }}' : 
-                            (paymentMethod === 'mercadopago' ? 'Pagar con Mercado Pago • {{ currency_format($total) }}' : 
-                            (paymentMethod === 'wompi' ? 'Continuar a Wompi • {{ currency_format($total) }}' : 
-                            (paymentMethod === 'wallet' ? 'Pagar con Monedero • {{ currency_format($total) }}' :
+                            paymentMethod === 'paypal' ? 'Pagar con PayPal • USD {{ number_format($total, 2, '.', ',') }}' : 
+                            (paymentMethod === 'mercadopago' ? 'Continuar con Mercado Pago' : 
+                            (paymentMethod === 'wompi' ? 'Continuar a Wompi' : 
+                            (paymentMethod === 'wallet' ? 'Pagar con monedero' :
                             'Pagar Pedido')))
                         "></span>
                     </button>
@@ -187,7 +171,7 @@
 
         <!-- Order Summary -->
         <div class="w-full lg:w-[380px] shrink-0">
-            <div class="bg-white rounded-[20px] shadow-sm border border-gray-100 p-6 sticky top-24">
+            <div class="checkout-page__summary bg-white rounded-[20px] shadow-sm border border-gray-100 p-6 sticky top-24">
                 <h2 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
                     <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
                         <i class="fa-solid fa-basket-shopping"></i>
@@ -202,7 +186,7 @@
                             @if(isset($item['image']) && $item['image'])
                                 <img src="{{ asset('storage/' . $item['image']) }}" class="w-full h-full object-cover rounded-xl">
                             @else
-                                📦
+                                <i class="fa-solid fa-box-open" aria-hidden="true"></i>
                             @endif
                         </div>
                         <div class="flex-1 min-w-0 flex flex-col justify-center">
@@ -228,7 +212,7 @@
                     </div>
                     @endif
                     <div class="flex justify-between items-center border-t border-gray-100 pt-4 mt-2">
-                        <span class="text-[16px] font-bold text-gray-900">Total a Pagar</span>
+                        <span class="text-[16px] font-bold text-gray-900">Total del carrito</span>
                         <span class="text-2xl font-black text-blue-600">{{ currency_format($total) }}</span>
                     </div>
                 </div>

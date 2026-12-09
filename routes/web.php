@@ -26,6 +26,7 @@ Route::get('/api/social-proof', [HomeController::class, 'socialProof'])->name('a
 Route::get('/contacto', [HomeController::class, 'contact'])->name('contact');
 Route::post('/contacto', [HomeController::class, 'contactSend'])->name('contact.send')->middleware('throttle:5,1');
 Route::get('/centro-de-ayuda', [HomeController::class, 'helpCenter'])->name('help-center');
+Route::get('/estado-del-sistema', [HomeController::class, 'systemStatus'])->name('system-status');
 
 // Legal
 Route::view('/terminos-y-condiciones', 'pages.legal.terms')->name('legal.terms');
@@ -73,6 +74,7 @@ Route::middleware('auth')->group(function () {
 
 // Wompi Webhook (outside auth middleware)
 Route::post('/webhook/wompi', [\App\Http\Controllers\WompiController::class, 'webhook'])->name('wompi.webhook')->middleware('throttle:30,1');
+Route::post('/webhook/mercadopago', [MercadoPagoController::class, 'webhook'])->name('mercadopago.webhook')->middleware('throttle:60,1');
 
 // Socialite Routes
 Route::get('/auth/google', [\App\Http\Controllers\SocialAuthController::class, 'redirect'])->name('auth.google');
@@ -96,6 +98,7 @@ Route::prefix('mi-cuenta')->name('customer.')->middleware('auth')->group(functio
     Route::post('/perfil', [CustomerController::class, 'profileUpdate'])->name('profile.update');
     Route::get('/pedidos', [CustomerController::class, 'orders'])->name('orders');
     Route::get('/pedidos/{order}', [CustomerController::class, 'ordersShow'])->name('orders.show');
+    Route::get('/pedidos/{order}/comprobante', [CustomerController::class, 'orderReceipt'])->name('orders.receipt');
     Route::get('/licencias', [CustomerController::class, 'licenses'])->name('licenses');
     Route::post('/licencias/{license}/reveal', [CustomerController::class, 'revealLicense'])->middleware('throttle:30,1')->name('licenses.reveal');
     Route::get('/tickets', [CustomerController::class, 'tickets'])->name('tickets');

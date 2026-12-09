@@ -25,7 +25,7 @@
                 <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0
                     {{ $order->status === 'delivered' ? 'bg-green-100 text-green-600 ' : '' }}
                     {{ $order->status === 'pending' ? 'bg-yellow-100 text-yellow-600 ' : '' }}
-                    {{ $order->status === 'processing' ? 'bg-blue-100 text-blue-600 ' : '' }}
+                    {{ $order->status === 'processing' ? 'bg-[#fbe9e5] text-[#b83b1c] ' : '' }}
                     {{ $order->status === 'paid' ? 'bg-primary-100 text-primary-600 ' : '' }}
                     {{ $order->status === 'cancelled' ? 'bg-red-100 text-red-600 ' : '' }}">
                     @if($order->status === 'delivered')

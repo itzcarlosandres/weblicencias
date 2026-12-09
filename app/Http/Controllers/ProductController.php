@@ -154,7 +154,7 @@ class ProductController extends Controller
             ->get(['id', 'name', 'slug', 'image', 'price', 'compare_price', 'discount'])
             ->map(function ($product) {
                 $product->url = route('products.show', $product->slug);
-                $product->image_url = $product->image ? asset('storage/' . $product->image) : asset('img/no-image.png');
+                $product->image_url = $product->image ? asset('storage/' . $product->image) : null;
                 $product->formatted_price = str_replace('$', '', $product->formatted_discounted_price);
                 if ($product->has_discount) {
                     $product->formatted_compare = str_replace('$', '', $product->formatted_compare_price);

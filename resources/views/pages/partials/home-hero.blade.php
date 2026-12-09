@@ -31,7 +31,7 @@
             <div class="home-hero__feed"><span></span> Descubre nuestras licencias digitales</div>
             <div class="home-hero__panel" x-data="{ slide: 0, count: {{ $heroSlides->count() }}, paused: false, start() { if (this.count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; setInterval(() => { if (!this.paused && !document.hidden) this.slide = (this.slide + 1) % this.count }, 5000) } }" x-init="start()" @mouseenter="paused = true" @mouseleave="paused = false" @focusin="paused = true" @focusout="if (!$el.contains($event.relatedTarget)) paused = false" aria-label="Productos destacados">
                 <div class="home-hero__panel-heading">
-                    <div class="home-hero__panel-heading-copy"><span class="home-hero__bolt" aria-hidden="true">ϟ</span><div><strong>{{ $heroListTitle }}</strong><small>Explora nuestra selección</small></div></div>
+                    <div class="home-hero__panel-heading-copy"><span class="home-hero__bolt" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span><div><strong>{{ $heroListTitle }}</strong><small>Explora nuestra selección</small></div></div>
                     <a href="{{ route('products.index') }}">Ver todo <span aria-hidden="true">→</span></a>
                 </div>
                 <div class="home-hero__slider">

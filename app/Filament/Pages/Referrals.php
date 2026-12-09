@@ -17,6 +17,7 @@ class Referrals extends Page implements HasTable
 
     protected static ?string $title = 'Referidos';
     protected static ?string $navigationLabel = 'Referidos';
+    protected static bool $shouldRegisterNavigation = false;
     protected static string|UnitEnum|null $navigationGroup = 'Clientes';
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
     protected string $view = 'filament.pages.referrals';

@@ -3,10 +3,10 @@
 @section('title', 'Mi Cuenta | TodoKeys')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div class="flex flex-col lg:flex-row gap-8">
+<div class="customer-area max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="customer-area__layout flex flex-col lg:flex-row gap-8">
         <!-- Sidebar -->
-        <aside class="w-full lg:w-64 shrink-0 lg:sticky lg:top-36 h-max">
+        <aside class="customer-area__sidebar w-full lg:w-64 shrink-0 lg:sticky lg:top-36 h-max">
             <div class="bg-white rounded-2xl border border-gray-100 p-6">
                 <div class="flex items-center gap-3 mb-6 pb-6 border-b border-gray-100 ">
                     <div class="w-12 h-12 rounded-full overflow-hidden border border-gray-100 bg-gray-50 shrink-0">
@@ -56,7 +56,7 @@
         </aside>
 
         <!-- Main Content -->
-        <div class="flex-1">
+        <div class="customer-area__main flex-1">
             @if(session('success'))
             <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm">
                 {{ session('success') }}
@@ -68,13 +68,18 @@
             @else
 
             <!-- Welcome -->
-            <div class="mb-6">
-                <h1 class="text-2xl font-extrabold text-text-primary ">Dashboard</h1>
-                <p class="text-sm text-text-secondary mt-1">Resumen de tu cuenta</p>
+            <div class="customer-area__welcome mb-6">
+                <div>
+                    <h1>Hola, {{ explode(' ', trim(auth()->user()->name))[0] }}</h1>
+                    <p>Este es el resumen de tu actividad y licencias digitales.</p>
+                </div>
+                <a href="{{ route('products.index') }}" class="customer-area__welcome-cta">
+                    Explorar tienda <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
+                </a>
             </div>
 
             <!-- Stats -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="customer-area__stats grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div class="bg-white rounded-2xl border border-gray-100 p-5">
                     <div class="text-[11px] font-medium text-text-muted uppercase tracking-wide">Pedidos</div>
                     <div class="text-2xl font-extrabold text-text-primary mt-1">{{ $stats['total_orders'] }}</div>
@@ -88,42 +93,51 @@
                     <div class="text-2xl font-extrabold text-text-primary mt-1">{{ $stats['pending_orders'] }}</div>
                 </div>
 
-                <div class="bg-gray-900 rounded-2xl p-5 text-white relative overflow-hidden mt-4 lg:mt-0 col-span-2 lg:col-span-4 border border-gray-800">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full -translate-y-8 translate-x-8"></div>
-                    <div class="flex items-center justify-between relative z-10">
+                <div class="text-white relative overflow-hidden mt-4 lg:mt-0 col-span-2 lg:col-span-4">
+                    <div class="flex flex-wrap items-center justify-between gap-4 relative z-10">
                         <div>
-                            <div class="text-[11px] font-medium text-gray-300 uppercase tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-wallet"></i> Mi Monedero</div>
-                            <div class="text-2xl font-extrabold mt-1 text-white">${{ number_format(auth()->user()->wallet_balance, 2) }}</div>
-                            <div class="text-[11px] text-gray-400 mt-0.5">Saldo disponible para comprar</div>
+                            <div class="text-[11px] font-bold text-[#c4c2bc] uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-wallet text-[#f9af69]" aria-hidden="true"></i> Mi Monedero
+                            </div>
+                            <div class="text-2xl font-extrabold mt-1 text-white" style="font-family: 'Bricolage Grotesque', sans-serif; font-variant-numeric: tabular-nums;">${{ number_format(auth()->user()->wallet_balance, 2) }} USD</div>
+                            <div class="text-xs text-[#a6a8b1] mt-0.5">Saldo disponible para tus próximas compras</div>
                         </div>
-                        <a href="{{ route('customer.wallet') }}" class="px-4 py-2 bg-white/10 border border-white/10 hover:bg-white/20 rounded-xl text-[12px] font-bold backdrop-blur-sm transition-colors text-white">
-                            Ver historial
+                        <a href="{{ route('customer.wallet') }}" class="px-4 py-2.5 bg-white/10 border border-white/15 hover:bg-[#e8552e] hover:border-[#e8552e] rounded-full text-xs font-bold transition-colors text-white">
+                            Ver historial <i class="fa-solid fa-arrow-right text-[10px] ml-1" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="customer-area__recent grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Recent Orders -->
                 <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                        <h3 class="font-bold text-text-primary text-sm">Pedidos Recientes</h3>
-                        <a href="{{ route('customer.orders') }}" class="text-xs font-medium text-primary-500 hover:text-primary-600">Ver todos →</a>
+                    <div class="px-6 py-4 border-b border-[#eeece6] flex items-center justify-between">
+                        <h3 class="font-bold text-[#12141a]">Pedidos recientes</h3>
+                        <a href="{{ route('customer.orders') }}" class="text-xs font-extrabold text-[#e8552e] hover:text-[#b83b1c]">Ver todos →</a>
                     </div>
-                    <div class="divide-y divide-gray-50 ">
+                    <div class="divide-y divide-[#eeece6]">
                         @forelse($recentOrders as $order)
-                        <a href="{{ route('customer.orders.show', $order) }}" class="flex items-center justify-between px-6 py-3 hover:bg-gray-50 transition-colors">
+                        <a href="{{ route('customer.orders.show', $order) }}" class="flex items-center justify-between px-6 py-3.5 hover:bg-[#f7f6f2] transition-colors">
                             <div>
-                                <div class="text-[13px] font-semibold text-text-primary ">{{ $order->order_number }}</div>
-                                <div class="text-[11px] text-text-muted">{{ $order->created_at->diffForHumans() }}</div>
+                                <div class="text-[13px] font-bold text-[#12141a]">{{ $order->order_number }}</div>
+                                <div class="text-[11px] text-[#626773]">{{ $order->created_at->diffForHumans() }}</div>
                             </div>
                             <div class="text-right">
-                                <div class="text-[13px] font-bold text-primary-500">{{ currency_format($order->total) }}</div>
-                                <span class="badge text-[10px] {{ $order->status === 'delivered' ? 'badge-success' : 'badge-warning' }}">{{ ucfirst($order->status) }}</span>
+                                <div class="text-[13px] font-extrabold text-[#12141a]" style="font-variant-numeric: tabular-nums;">{{ currency_format($order->total) }}</div>
+                                <span class="badge text-[10px] {{ $order->status === 'delivered' ? 'badge-success' : 'badge-warning' }}">
+                                    @if($order->status === 'delivered') Entregado
+                                    @elseif($order->status === 'pending') Pendiente
+                                    @elseif($order->status === 'processing') Procesando
+                                    @elseif($order->status === 'paid') Pagado
+                                    @elseif($order->status === 'cancelled') Cancelado
+                                    @else {{ ucfirst($order->status) }}
+                                    @endif
+                                </span>
                             </div>
                         </a>
                         @empty
-                        <div class="px-6 py-8 text-center text-[13px] text-text-muted">Sin pedidos aún</div>
+                        <div class="px-6 py-8 text-center text-[13px] text-[#626773]">Sin pedidos aún</div>
                         @endforelse
                     </div>
                 </div>
@@ -133,18 +147,21 @@
 
             <!-- Referral Link -->
             @if(auth()->user()->referral_code)
-            <div class="mt-6 bg-gradient-to-r from-blue-50 to-blue-100/50 rounded-2xl border border-blue-200/50 p-6">
+            <div class="customer-area__referral" x-data="{ copied: false }">
                 <div class="flex items-start gap-4">
-                    <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-user-plus text-white text-xl"></i>
+                    <div class="customer-area__referral-icon" aria-hidden="true">
+                        <i class="fa-solid fa-user-plus"></i>
                     </div>
-                    <div class="flex-1">
-                        <h4 class="text-[15px] font-bold text-blue-700">Invita y Gana</h4>
-                        <p class="text-[13px] text-blue-600/70 mt-1">Comparte tu enlace de referido. Cuando tu amigo haga su primera compra, ¡ganarás 1,000 TodoPuntos adicionales!</p>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-base font-extrabold text-[#12141a]" style="font-family: 'Bricolage Grotesque', sans-serif;">Invita y gana TodoPuntos</h4>
+                        <p class="text-[13px] text-[#626773] mt-1">Comparte tu enlace de referido. Cuando tu amigo complete su primera compra, recibirás 1,000 TodoPuntos adicionales.</p>
                         <div class="mt-4 flex flex-col sm:flex-row gap-2">
-                            <input type="text" readonly value="{{ route('register', ['ref' => auth()->user()->referral_code]) }}" class="flex-1 px-3 py-2 bg-white border border-blue-200 rounded-lg text-[13px] font-mono text-gray-600 focus:outline-none" onclick="this.select()">
-                            <button onclick="navigator.clipboard.writeText('{{ route('register', ['ref' => auth()->user()->referral_code]) }}'); alert('¡Enlace copiado al portapapeles!');" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-[12px] font-bold rounded-lg transition-colors whitespace-nowrap">
-                                Copiar Enlace
+                            <input type="text" readonly value="{{ route('register', ['ref' => auth()->user()->referral_code]) }}" class="flex-1 px-3.5 py-2.5 bg-[#f7f6f2] border border-[#dedcd3] rounded-xl text-[13px] font-mono text-[#12141a] focus:outline-none" onclick="this.select()">
+                            <button type="button"
+                                @click="navigator.clipboard.writeText('{{ route('register', ['ref' => auth()->user()->referral_code]) }}'); copied = true; setTimeout(() => copied = false, 2200)"
+                                class="customer-area__referral-btn">
+                                <span x-show="!copied">Copiar enlace</span>
+                                <span x-cloak x-show="copied"><i class="fa-solid fa-check mr-1" aria-hidden="true"></i> ¡Copiado!</span>
                             </button>
                         </div>
                     </div>

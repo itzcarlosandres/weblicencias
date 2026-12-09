@@ -121,7 +121,7 @@
                 </div>
                 
                 <div class="mb-6">
-                    <div class="flex items-baseline gap-2">
+                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <span class="text-3xl font-black text-gray-900">{{ currency_format($product->discounted_price) }}</span>
                         @if($product->has_discount)
                         @php
@@ -134,7 +134,7 @@
                         <span class="text-sm text-gray-400 line-through">{{ currency_format($strikePrice) }}</span>
                         @endif
                         @if($pct > 0)
-                        <span class="text-xs font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">-{{ round($pct) }}%</span>
+                        <span class="shrink-0 whitespace-nowrap text-xs font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">-{{ round($pct) }}%</span>
                         @endif
                         @endif
                     </div>
@@ -210,32 +210,90 @@
     </section>
 
 
-    <!-- Artículos destacados (Carousel Mockup) -->
-    <div class="mt-16 mb-8">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-bold text-gray-900">Quizás también te interese...</h3>
-            <div class="flex gap-2">
-                <button class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-400 hover:text-blue-600 shadow-sm"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button>
-                <button class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-400 hover:text-blue-600 shadow-sm"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
+    @if($relatedProducts->isNotEmpty())
+    @php
+        $resolveRelatedIcon = function ($item): string {
+            $hint = strtolower($item->name . ' ' . ($item->category->slug ?? ''));
+            return match (true) {
+                str_contains($hint, 'windows') => 'fa-brands fa-windows',
+                str_contains($hint, 'office') || str_contains($hint, '365') => 'fa-solid fa-file-lines',
+                str_contains($hint, 'steam') => 'fa-brands fa-steam',
+                str_contains($hint, 'xbox') => 'fa-brands fa-xbox',
+                str_contains($hint, 'playstation') => 'fa-brands fa-playstation',
+                str_contains($hint, 'spotify') => 'fa-brands fa-spotify',
+                str_contains($hint, 'netflix') || str_contains($hint, 'streaming') => 'fa-solid fa-tv',
+                str_contains($hint, 'adobe') || str_contains($hint, 'photoshop') || str_contains($hint, 'creative') => 'fa-solid fa-palette',
+                str_contains($hint, 'antivirus') || str_contains($hint, 'norton') || str_contains($hint, 'kaspersky') || str_contains($hint, 'bitdefender') => 'fa-solid fa-shield-halved',
+                str_contains($hint, 'gift') => 'fa-solid fa-gift',
+                default => 'fa-solid fa-key',
+            };
+        };
+    @endphp
+    <section class="related-products" aria-labelledby="related-products-heading"
+        x-data="{
+            canPrev: false,
+            canNext: true,
+            updateControls() {
+                const rail = this.$refs.rail;
+                if (!rail) return;
+                this.canPrev = rail.scrollLeft > 4;
+                this.canNext = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4;
+            },
+            slide(dir) {
+                const rail = this.$refs.rail;
+                if (!rail) return;
+                const step = Math.max(260, rail.clientWidth * 0.72);
+                rail.scrollBy({ left: dir * step, behavior: 'smooth' });
+            }
+        }"
+        x-init="$nextTick(() => updateControls())"
+        @resize.window.debounce.150ms="updateControls()">
+        <div class="related-products__header">
+            <h3 id="related-products-heading" class="related-products__title">Quizás también te interese</h3>
+            <div class="related-products__controls">
+                <button type="button" class="related-products__nav" @click="slide(-1)" :disabled="!canPrev" aria-label="Productos anteriores">
+                    <i class="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="related-products__nav" @click="slide(1)" :disabled="!canNext" aria-label="Siguientes productos">
+                    <i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
-        
-        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
+
+        <div class="related-products__rail" x-ref="rail" @scroll.passive="updateControls()">
             @foreach($relatedProducts as $relatedProduct)
-            <a href="{{ route('products.show', $relatedProduct->slug) }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-24 sm:w-24 sm:h-28 bg-white rounded-2xl flex items-center justify-center shrink-0 overflow-hidden relative shadow-[0_4px_15px_-3px_rgba(0,0,0,0.1)] border border-gray-100 p-1.5 mb-2 group-hover:-translate-y-1 group-hover:shadow-[0_8px_20px_-5px_rgba(0,0,0,0.15)] transition-all">
+            <a href="{{ route('products.show', $relatedProduct->slug) }}" class="related-products__card">
+                <div class="related-products__media">
                     @if($relatedProduct->image)
-                        <img src="{{ asset('storage/' . $relatedProduct->image) }}" class="w-full h-full object-cover rounded-xl">
+                        <img src="{{ asset('storage/' . $relatedProduct->image) }}" alt="{{ $relatedProduct->name }}" loading="lazy">
                     @else
-                        <i class="fa-solid fa-gamepad text-gray-300 text-3xl"></i>
+                        <div class="related-products__pack" aria-hidden="true">
+                            <i class="{{ $resolveRelatedIcon($relatedProduct) }}"></i>
+                            <span>{{ $relatedProduct->category->name ?? 'Licencia' }}</span>
+                        </div>
+                    @endif
+                    @if($relatedProduct->has_discount && $relatedProduct->effective_discount > 0)
+                        <span class="related-products__discount">-{{ round($relatedProduct->effective_discount) }}%</span>
                     @endif
                 </div>
-                <h4 class="text-[11px] sm:text-xs font-bold text-gray-800 line-clamp-2 leading-tight group-hover:text-blue-600 transition-colors w-full px-1">{{ $relatedProduct->name }}</h4>
-                <div class="text-[11px] sm:text-xs font-black text-gray-900 mt-1">{{ currency_format($relatedProduct->discounted_price) }}</div>
+                <span class="related-products__category">{{ $relatedProduct->category->name ?? 'Licencia digital' }}</span>
+                <h4 class="related-products__name">{{ $relatedProduct->name }}</h4>
+                <div class="related-products__footer">
+                    <div class="related-products__prices">
+                        @if($relatedProduct->has_discount && $relatedProduct->effective_discount > 0)
+                            <del>{{ currency_format($relatedProduct->price) }}</del>
+                        @endif
+                        <strong>{{ currency_format($relatedProduct->discounted_price) }}</strong>
+                    </div>
+                    <span class="related-products__cta" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
             </a>
             @endforeach
         </div>
-    </div>
+    </section>
+    @endif
 
     <!-- Sobre este producto -->
     <div class="mt-16 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm" x-data="{ expanded: false }">

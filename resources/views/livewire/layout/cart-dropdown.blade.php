@@ -1,7 +1,8 @@
 <div x-data="{ open: false, previousOverflow: '', show() { this.previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; this.open = true; this.$nextTick(() => this.$refs.closeButton.focus()); }, close() { if (!this.open) return; this.open = false; document.body.style.overflow = this.previousOverflow; this.$nextTick(() => this.$refs.trigger.focus()); }, trap(event) { const items = [...this.$refs.panel.querySelectorAll('a[href], button:not([disabled])')].filter(el => el.offsetParent !== null); if (!items.length) return; if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items[items.length - 1].focus(); } else if (!event.shiftKey && document.activeElement === items[items.length - 1]) { event.preventDefault(); items[0].focus(); } } }" @keydown.escape.window="close()">
     <button type="button" x-ref="trigger" @click="show()" class="cart-trigger" aria-haspopup="dialog" :aria-expanded="open.toString()" aria-controls="cart-drawer">
-        <span class="cart-trigger__icon"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>@if($count > 0)<span class="cart-trigger__count">{{ $count }}</span>@endif</span>
+        <span class="cart-trigger__icon" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
         <span class="cart-trigger__label">Carrito</span>
+        @if($count > 0)<span class="cart-trigger__count">{{ $count }}</span>@endif
     </button>
     <template x-teleport="body">
         <div x-cloak x-show="open" class="cart-drawer-layer" @keydown.tab="trap($event)">

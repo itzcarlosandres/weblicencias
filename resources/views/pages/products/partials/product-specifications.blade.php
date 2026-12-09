@@ -118,13 +118,14 @@
     function render() {
         const query = normalize(input.value);
         const matches = countries.filter(country => normalize(country.name).includes(query) || country.code.toLowerCase() === query);
-        list.replaceChildren(...matches.map(country => {
+        const items = matches.map(country => {
             const item = document.createElement('li');
             const code = document.createElement('span');
             const flag = document.createElement('img');
             const name = document.createElement('span');
             const status = document.createElement('span');
             item.className = 'country-dialog__item';
+            if (configured && allowed.has(country.code)) item.classList.add('country-dialog__item--available');
             code.className = 'country-dialog__code'; code.textContent = country.code;
             flag.className = 'country-dialog__flag'; flag.alt = ''; flag.width = 24; flag.height = 18;
             flag.loading = 'lazy'; flag.referrerPolicy = 'no-referrer';
@@ -134,10 +135,43 @@
             name.className = 'country-dialog__name'; name.textContent = country.name;
             status.className = 'country-dialog__status';
             status.textContent = !configured ? 'Consultar' : (allowed.has(country.code) ? 'Disponible' : 'No disponible');
+            if (configured) {
+                const icon = document.createElement('span');
+                icon.className = 'country-dialog__status-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('viewBox', '0 0 16 16');
+                svg.setAttribute('fill', 'none');
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', allowed.has(country.code) ? 'M3.25 8.1 6.4 11.1 12.75 4.85' : 'M4.5 4.5 11.5 11.5 M11.5 4.5 4.5 11.5');
+                path.setAttribute('stroke', 'currentColor');
+                path.setAttribute('stroke-width', '1.8');
+                path.setAttribute('stroke-linecap', 'round');
+                path.setAttribute('stroke-linejoin', 'round');
+                svg.append(path);
+                icon.append(svg);
+                status.prepend(icon);
+            }
             if (!configured || !allowed.has(country.code)) status.classList.add('country-dialog__status--unavailable');
             item.append(flag, code, name, status);
             return item;
-        }));
+        });
+        const elements = [];
+        const availableCount = configured ? matches.filter(country => allowed.has(country.code)).length : 0;
+        if (availableCount > 0) {
+            const heading = document.createElement('li');
+            heading.className = 'country-dialog__group-title';
+            heading.textContent = 'Países disponibles en esta región';
+            elements.push(heading, ...items.slice(0, availableCount));
+        }
+        if (configured && availableCount > 0 && availableCount < matches.length) {
+            const heading = document.createElement('li');
+            heading.className = 'country-dialog__group-title country-dialog__group-title--other';
+            heading.textContent = 'Otros países';
+            elements.push(heading);
+        }
+        elements.push(...items.slice(availableCount));
+        list.replaceChildren(...elements);
         count.textContent = `${matches.length} ${matches.length === 1 ? 'resultado' : 'resultados'}`;
         empty.hidden = matches.length !== 0;
     }

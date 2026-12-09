@@ -13,6 +13,7 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -69,8 +70,21 @@ class ProductResource extends Resource
                             Notification::make()->title('Contenido generado. Revísalo antes de guardar.')->success()->send();
                         })
                 ),
-                Textarea::make('description')->label('Descripción (HTML)')->rows(8)->columnSpanFull(),
-                Textarea::make('important_note')->label('Nota importante')->rows(3)->columnSpanFull(),
+                RichEditor::make('description')
+                    ->label('Descripción')
+                    ->minHeight('150px')
+                    ->maxHeight('260px')
+                    ->columnSpanFull(),
+                RichEditor::make('important_note')
+                    ->label('Nota importante')
+                    ->toolbarButtons([
+                        ['bold', 'italic', 'underline', 'link'],
+                        ['bulletList', 'orderedList'],
+                        ['undo', 'redo'],
+                    ])
+                    ->minHeight('90px')
+                    ->maxHeight('160px')
+                    ->columnSpanFull(),
             ])->columns(2)->columnSpanFull(),
             Section::make('Precio e inventario')->description('Define el precio de venta y las existencias disponibles.')->schema([
                 TextInput::make('price')->label('Precio')->numeric()->minValue(0)->required(),

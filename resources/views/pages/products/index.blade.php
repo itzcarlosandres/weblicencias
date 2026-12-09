@@ -2,47 +2,96 @@
 
 @section('title', 'Productos | TodoKeys')
 
+@php
+    $resolveFilterCategoryIcon = function ($category): string {
+        if ($category->icon && \Illuminate\Support\Str::startsWith($category->icon, 'fa-')) {
+            return $category->icon;
+        }
+        return match ($category->slug) {
+            'software' => 'fa-solid fa-laptop-code',
+            'windows' => 'fa-brands fa-windows',
+            'office' => 'fa-solid fa-file-lines',
+            'antivirus' => 'fa-solid fa-shield-halved',
+            'juegos' => 'fa-solid fa-gamepad',
+            'steam' => 'fa-brands fa-steam',
+            'xbox' => 'fa-brands fa-xbox',
+            'playstation' => 'fa-brands fa-playstation',
+            'gift-cards' => 'fa-solid fa-gift',
+            'streaming' => 'fa-solid fa-tv',
+            default => 'fa-solid fa-layer-group',
+        };
+    };
+
+    $resolveFilterBrandIcon = function ($brand): string {
+        if ($brand->icon && \Illuminate\Support\Str::startsWith($brand->icon, 'fa-')) {
+            return $brand->icon;
+        }
+        return match (\Illuminate\Support\Str::slug($brand->name)) {
+            'microsoft' => 'fa-brands fa-microsoft',
+            'playstation' => 'fa-brands fa-playstation',
+            'spotify' => 'fa-brands fa-spotify',
+            'steam' => 'fa-brands fa-steam',
+            'xbox' => 'fa-brands fa-xbox',
+            'adobe' => 'fa-solid fa-palette',
+            'bitdefender', 'kaspersky', 'norton' => 'fa-solid fa-shield-halved',
+            'netflix' => 'fa-solid fa-tv',
+            default => 'fa-solid fa-tag',
+        };
+    };
+
+    $hasActiveFilters = request()->filled('category') || request()->filled('brand') || request()->filled('min_price') || request()->filled('max_price') || request()->filled('search');
+@endphp
+
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="bg-[#f5f4f0] min-h-[75vh] py-10" style="font-family: 'Manrope', sans-serif;">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Breadcrumb -->
-    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-8">
-        <a href="{{ route('home') }}" class="hover:text-primary-500">Inicio</a>
+    <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#646a72] mb-6">
+        <a href="{{ route('home') }}" class="hover:text-[#e8552e] transition-colors">Inicio</a>
         <span>/</span>
-        <span class="text-gray-900 ">Productos</span>
+        <span class="text-[#12141a]">Productos</span>
     </nav>
 
     <div class="flex flex-col lg:flex-row gap-8">
         <!-- Sidebar Filters -->
-        <aside class="w-full lg:w-64 shrink-0">
-            <div class="bg-white rounded-2xl border border-gray-100 p-6 sticky top-24">
-                <div class="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-                    <h3 class="text-lg font-black text-gray-900 uppercase tracking-wide">Filtros</h3>
+        <aside class="w-full lg:w-68 shrink-0">
+            <div class="bg-white rounded-2xl border border-[#dedcd3] p-5 sticky top-28 shadow-[0_18px_38px_-32px_rgba(18,20,26,0.35)]">
+                <div class="flex items-center justify-between gap-2 mb-5 pb-4 border-b border-[#eeece6]">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-[#fbe9e5] text-[#e8552e] grid place-items-center text-xs">
+                            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                        </span>
+                        <h3 class="text-base font-extrabold text-[#12141a] tracking-tight" style="font-family: 'Bricolage Grotesque', sans-serif;">Filtros</h3>
+                    </div>
+                    @if($hasActiveFilters)
+                        <a href="{{ route('products.index') }}" class="text-xs font-bold text-[#e8552e] hover:text-[#b83b1c] transition-colors">Limpiar</a>
+                    @endif
                 </div>
 
                 <!-- Categories -->
                 <div class="mb-6">
-                    <h4 class="text-sm font-medium text-gray-600 mb-3">Categorías</h4>
-                    <div class="space-y-2">
-                        <a href="{{ route('products.index') }}" class="flex items-center gap-2 text-sm py-1 {{ !request('category') ? 'text-primary-500 font-bold' : 'text-gray-600 hover:text-primary-500' }}">
-                            <div class="w-6 h-6 rounded-md flex items-center justify-center {{ !request('category') ? 'bg-primary-50 text-primary-500' : 'bg-gray-50 text-gray-400' }}">
-                                <i class="fa-solid fa-list-ul text-xs"></i>
-                            </div>
-                            Todas
+                    <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#646a72] mb-3">Categorías</h4>
+                    <div class="space-y-1">
+                        <a href="{{ route('products.index', array_filter(['search' => request('search'), 'sort' => request('sort')])) }}"
+                           class="flex items-center justify-between px-2.5 py-2 rounded-xl text-sm transition-colors {{ !request('category') ? 'bg-[#fbe9e5] text-[#b83b1c] font-extrabold' : 'text-[#303236] hover:bg-[#f7f6f2] font-semibold' }}">
+                            <span class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg grid place-items-center text-xs {{ !request('category') ? 'bg-white text-[#e8552e]' : 'bg-[#f4f3ee] text-[#535862]' }}">
+                                    <i class="fa-solid fa-border-all" aria-hidden="true"></i>
+                                </span>
+                                Todas
+                            </span>
                         </a>
                         @foreach($categories as $category)
-                        <a href="{{ route('products.index', ['category' => $category->slug, 'search' => request('search')]) }}" class="flex items-center justify-between group py-1 {{ request('category') == $category->slug ? 'text-primary-500 font-bold' : 'text-gray-600 hover:text-primary-500' }}">
-                            <div class="flex items-center gap-2 text-sm">
-                                <div class="w-6 h-6 rounded-md flex items-center justify-center transition-colors {{ request('category') == $category->slug ? 'bg-primary-50 text-primary-500' : 'bg-gray-50 text-gray-400 group-hover:bg-primary-50/50 group-hover:text-primary-400' }}">
-                                    @if($category->icon)
-                                    <i class="{{ $category->icon }} text-xs"></i>
-                                    @else
-                                    <i class="fa-solid fa-tag text-xs"></i>
-                                    @endif
-                                </div>
-                                {{ $category->name }}
-                            </div>
-                            <span class="text-xs px-2 py-0.5 rounded-full font-medium transition-colors {{ request('category') == $category->slug ? 'bg-primary-100 text-primary-700' : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200' }}">
+                        @php $isCatActive = request('category') == $category->slug; @endphp
+                        <a href="{{ route('products.index', array_filter(['category' => $category->slug, 'search' => request('search'), 'sort' => request('sort')])) }}"
+                           class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-sm transition-colors group {{ $isCatActive ? 'bg-[#fbe9e5] text-[#b83b1c] font-extrabold' : 'text-[#303236] hover:bg-[#f7f6f2] font-semibold' }}">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg grid place-items-center text-xs shrink-0 transition-colors {{ $isCatActive ? 'bg-white text-[#e8552e]' : 'bg-[#f4f3ee] text-[#535862] group-hover:text-[#e8552e]' }}">
+                                    <i class="{{ $resolveFilterCategoryIcon($category) }}" aria-hidden="true"></i>
+                                </span>
+                                <span class="truncate">{{ $category->name }}</span>
+                            </span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 {{ $isCatActive ? 'bg-white text-[#b83b1c]' : 'bg-[#f4f3ee] text-[#646a72]' }}" style="font-variant-numeric: tabular-nums;">
                                 {{ $category->products_count }}
                             </span>
                         </a>
@@ -51,29 +100,35 @@
                 </div>
 
                 <!-- Price Range -->
-                <div class="mb-6">
-                    <h4 class="text-sm font-medium text-gray-600 mb-3">Precio</h4>
-                    <div class="flex gap-2">
-                        <input type="number" name="min_price" placeholder="Min" value="{{ request('min_price') }}" class="w-1/2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-400/50">
-                        <input type="number" name="max_price" placeholder="Max" value="{{ request('max_price') }}" class="w-1/2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-400/50">
+                <form method="GET" action="{{ route('products.index') }}" class="mb-6 pt-5 border-t border-[#eeece6]">
+                    @foreach(['category', 'brand', 'search', 'sort', 'layout'] as $param)
+                        @if(request()->filled($param))
+                            <input type="hidden" name="{{ $param }}" value="{{ request($param) }}">
+                        @endif
+                    @endforeach
+                    <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#646a72] mb-3">Precio (USD)</h4>
+                    <div class="flex gap-2 mb-2.5">
+                        <input type="number" name="min_price" min="0" step="any" placeholder="Mín" value="{{ request('min_price') }}" class="w-1/2 px-3 py-2 bg-[#f7f6f2] border border-[#dedcd3] rounded-xl text-sm text-[#12141a] focus:outline-none focus:border-[#e8552e]">
+                        <input type="number" name="max_price" min="0" step="any" placeholder="Máx" value="{{ request('max_price') }}" class="w-1/2 px-3 py-2 bg-[#f7f6f2] border border-[#dedcd3] rounded-xl text-sm text-[#12141a] focus:outline-none focus:border-[#e8552e]">
                     </div>
-                </div>
+                    <button type="submit" class="w-full py-2 rounded-xl bg-[#12141a] hover:bg-[#e8552e] text-white text-xs font-bold transition-colors cursor-pointer">
+                        Aplicar precio
+                    </button>
+                </form>
 
                 <!-- Brands -->
                 @if($brands->count())
-                <div>
-                    <h4 class="text-sm font-medium text-gray-600 mb-3">Marcas</h4>
-                    <div class="space-y-2">
+                <div class="pt-5 border-t border-[#eeece6]">
+                    <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#646a72] mb-3">Marcas</h4>
+                    <div class="space-y-1">
                         @foreach($brands as $brand)
-                        <a href="{{ route('products.index', ['brand' => $brand->slug]) }}" class="flex items-center gap-2 group py-1 text-sm {{ request('brand') == $brand->slug ? 'text-primary-500 font-bold' : 'text-gray-600 hover:text-primary-500' }}">
-                            <div class="w-6 h-6 rounded-md flex items-center justify-center transition-colors {{ request('brand') == $brand->slug ? 'bg-primary-50 text-primary-500' : 'bg-gray-50 text-gray-400 group-hover:bg-primary-50/50 group-hover:text-primary-400' }}">
-                                @if($brand->icon)
-                                <i class="{{ $brand->icon }} text-xs"></i>
-                                @else
-                                <i class="fa-solid fa-star text-xs"></i>
-                                @endif
-                            </div>
-                            {{ $brand->name }}
+                        @php $isBrandActive = request('brand') == $brand->slug; @endphp
+                        <a href="{{ route('products.index', array_filter(['brand' => $brand->slug, 'category' => request('category'), 'sort' => request('sort')])) }}"
+                           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-sm transition-colors group {{ $isBrandActive ? 'bg-[#fbe9e5] text-[#b83b1c] font-extrabold' : 'text-[#303236] hover:bg-[#f7f6f2] font-semibold' }}">
+                            <span class="w-7 h-7 rounded-lg grid place-items-center text-xs shrink-0 transition-colors {{ $isBrandActive ? 'bg-white text-[#e8552e]' : 'bg-[#f4f3ee] text-[#535862] group-hover:text-[#e8552e]' }}">
+                                <i class="{{ $resolveFilterBrandIcon($brand) }}" aria-hidden="true"></i>
+                            </span>
+                            <span class="truncate">{{ $brand->name }}</span>
                         </a>
                         @endforeach
                     </div>
@@ -85,33 +140,33 @@
         <!-- Products Grid -->
         <div class="flex-1 min-w-0">
             <!-- Header -->
-            <div class="flex items-center justify-between mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900 ">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#12141a] tracking-tight" style="font-family: 'Bricolage Grotesque', sans-serif;">
                         @if(request('search'))
                             Resultados para "{{ request('search') }}"
                         @elseif(request('category'))
                             {{ $categories->where('slug', request('category'))->first()->name ?? 'Productos' }}
                         @else
-                            Todos los Productos
+                            Todos los productos<span class="text-[#e8552e]">.</span>
                         @endif
                     </h1>
-                    <p class="text-sm text-gray-500 mt-1">{{ $products->total() }} productos encontrados</p>
+                    <p class="text-sm text-[#646a72] mt-1">{{ $products->total() }} productos encontrados</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <div class="hidden sm:flex items-center gap-1 bg-white border border-gray-200 rounded-xl p-1">
+                    <div class="hidden sm:flex items-center gap-1 bg-white border border-[#dedcd3] rounded-xl p-1">
                         <a href="{{ request()->fullUrlWithQuery(['layout' => 'list']) }}" 
-                           class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors {{ $layout == 'list' ? 'bg-primary-50 text-primary-600' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50' }}"
+                           class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors {{ $layout == 'list' ? 'bg-[#fbe9e5] text-[#e8552e]' : 'text-[#646a72] hover:text-[#12141a] hover:bg-[#f7f6f2]' }}"
                            title="Vista de lista">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                         </a>
                         <a href="{{ request()->fullUrlWithQuery(['layout' => 'grid']) }}" 
-                           class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors {{ $layout == 'grid' ? 'bg-primary-50 text-primary-600' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50' }}"
+                           class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors {{ $layout == 'grid' ? 'bg-[#fbe9e5] text-[#e8552e]' : 'text-[#646a72] hover:text-[#12141a] hover:bg-[#f7f6f2]' }}"
                            title="Vista de cuadrícula">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
                         </a>
                     </div>
-                    <select onchange="window.location.href=this.value" class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-400/50">
+                    <select onchange="window.location.href=this.value" class="px-4 py-2 bg-white border border-[#dedcd3] rounded-xl text-sm font-semibold text-[#12141a] focus:outline-none focus:border-[#e8552e]">
                         <option value="{{ route('products.index', array_merge(request()->query(), ['sort' => 'featured'])) }}" {{ request('sort', 'featured') == 'featured' ? 'selected' : '' }}>Destacados</option>
                         <option value="{{ route('products.index', array_merge(request()->query(), ['sort' => 'price_asc'])) }}" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Menor Precio</option>
                         <option value="{{ route('products.index', array_merge(request()->query(), ['sort' => 'price_desc'])) }}" {{ request('sort') == 'price_desc' ? 'selected' : '' }}>Mayor Precio</option>
@@ -146,6 +201,7 @@
             @endif
         </div>
     </div>
+</div>
 </div>
 
 @push('scripts')

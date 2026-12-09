@@ -3,25 +3,21 @@
 @section('description', 'Aprovecha nuestras Ofertas Flash con descuentos increíbles. ¡Tiempo limitado!')
 
 @section('content')
-<!-- Hero Section (Neon & Urgency) -->
-<div class="relative bg-zinc-950 overflow-hidden py-16 sm:py-24 border-b border-zinc-800">
-    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
-    <div class="absolute left-1/2 top-0 -translate-x-1/2 w-[800px] h-[300px] bg-amber-500/20 blur-[100px] rounded-full pointer-events-none"></div>
-    
-    <div class="max-w-[1440px] mx-auto px-4 relative z-10 text-center">
-        <div class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-amber-500/10 border border-amber-500/30 rounded-full mb-6">
-            <span class="relative flex h-3 w-3">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-            </span>
-            <span class="text-amber-500 font-bold text-sm tracking-wider uppercase">Tiempo Limitado</span>
+<!-- Hero Section -->
+<div class="relative bg-[#12141a] overflow-hidden py-14 sm:py-20 border-b border-white/10">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 50% 0%, rgba(232, 85, 46, 0.24), transparent 60%);"></div>
+
+    <div class="max-w-[1280px] mx-auto px-4 relative z-10 text-center">
+        <div class="inline-flex items-center justify-center gap-2 px-4 py-1.5 bg-[#e8552e]/15 border border-[#e8552e]/35 rounded-full mb-5">
+            <span class="w-2 h-2 rounded-full bg-[#e8552e]"></span>
+            <span class="text-[#f9af69] font-bold text-xs tracking-wider uppercase">Tiempo limitado</span>
         </div>
-        
-        <h1 class="text-4xl md:text-6xl font-black text-white tracking-tight mb-4 drop-shadow-lg">
-            Ofertas <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">Flash</span>
+
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4" style="font-family: 'Bricolage Grotesque', sans-serif;">
+            Ofertas Flash<span class="text-[#e8552e]">.</span>
         </h1>
-        <p class="text-zinc-400 max-w-2xl mx-auto text-lg">
-            Descuentos extremos en licencias de software y juegos. Aprovecha antes de que el contador llegue a cero.
+        <p class="text-[#b7b5b1] max-w-2xl mx-auto text-base sm:text-lg">
+            Descuentos especiales en licencias de software y videojuegos por tiempo limitado.
         </p>
     </div>
 </div>
@@ -103,8 +99,8 @@
             </div>
             <h2 class="text-2xl font-black text-gray-900 dark:text-white mb-2">No hay Ofertas Flash activas</h2>
             <p class="text-gray-500 dark:text-gray-400 mb-8 max-w-md mx-auto">Vuelve más tarde para descubrir descuentos extremos por tiempo limitado.</p>
-            <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-blue-500/30">
-                Explorar Catálogo
+            <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 px-7 py-3 bg-[#12141a] hover:bg-[#e8552e] text-white font-bold rounded-full transition-colors">
+                Explorar catálogo <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
             </a>
         </div>
     @endif

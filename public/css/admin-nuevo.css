@@ -23,5 +23,25 @@
 .product-promotion-toggle { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; color:#a9afbb; cursor:pointer; transition:background-color .15s, color .15s; }
 .product-promotion-toggle.is-active { color:#ffab31; }
 .product-promotion-toggle:hover { background:rgba(255,255,255,.10); color:#ffbd67; }
+/* Vista previa de la paleta: estilos propios porque Filament no carga el CSS de la tienda. */
+.palette-preview { margin: 1.5rem 0; padding: 1.5rem; border: 1px solid var(--tk-border); border-radius: .85rem; background: var(--tk-surface); }
+.palette-preview [x-cloak] { display: none !important; }
+.palette-preview__heading h2 { margin: 0; color: #f4f3ee; font-size: 1.1rem; font-weight: 750; }
+.palette-preview__heading p { margin: .45rem 0 0; color: #b7bdc8; font-size: .875rem; line-height: 1.5; }
+.palette-preview__canvas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9rem, .45fr); gap: .75rem; margin-top: 1.25rem; padding: 1rem; border-radius: .75rem; }
+.palette-preview__sample { min-width: 0; padding: 1rem; border-radius: .6rem; }
+.palette-preview__sample strong { display: block; font-size: .9rem; line-height: 1.4; }
+.palette-preview__sample p { margin: .35rem 0 0; font-size: .8rem; line-height: 1.5; }
+.palette-preview__accent { display: inline-flex; margin-top: .75rem; padding: .5rem .75rem; border-radius: .5rem; font-size: .75rem; font-weight: 700; line-height: 1.3; }
+.palette-preview__dark { display: flex; align-items: center; margin-top: .65rem; padding: .7rem .8rem; border-radius: .5rem; font-size: .75rem; font-weight: 700; line-height: 1.3; }
+.palette-preview__canvas > .palette-preview__dark { justify-content: center; min-height: 5rem; margin: 0; }
+.palette-preview__grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; margin-top: 1rem; }
+.palette-preview__card { min-width: 0; padding: .65rem; border-radius: .75rem; }
+.palette-preview__sample--small { padding: .8rem; }
+.palette-preview__warning { margin: .65rem 0 0; padding: .6rem .7rem; border-radius: .5rem; background: #fff3cd; color: #664d03; font-size: .75rem; line-height: 1.4; }
+.palette-preview__warning--global { margin-top: 1rem; }
+.palette-preview__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+@media (max-width: 900px) { .palette-preview__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .palette-preview { padding: 1rem; }.palette-preview__canvas,.palette-preview__grid { grid-template-columns: minmax(0,1fr); }.palette-preview__canvas > .palette-preview__dark { min-height: 3rem; } }
 .product-promotion-toggle:focus-visible { outline:2px solid #ffab31; outline-offset:2px; }
 .product-promotion-toggle:disabled { opacity:.5; cursor:wait; }

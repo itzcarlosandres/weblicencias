@@ -27,8 +27,8 @@ class WompiService
      */
     public function generateSignature(string $reference, float $amountInCop, string $currency = 'COP'): string
     {
-        $integritySecret = Setting::get('wompi_events_secret', ''); // or integrity secret if different
-        $amountInCents = $amountInCop * 100;
+        $integritySecret = Setting::get('wompi_integrity_secret', '');
+        $amountInCents = (int) round($amountInCop * 100);
         
         $stringToHash = $reference . $amountInCents . $currency . $integritySecret;
         return hash('sha256', $stringToHash);

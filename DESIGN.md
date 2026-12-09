@@ -67,6 +67,8 @@ El panel utiliza los componentes y estados de Filament para formularios, tablas,
 
 Los estilos de tienda se mantienen en `resources/css`; el proveedor del panel define su color principal y su familia tipográfica. Este documento describe la identidad y no genera tokens.
 
+La paleta opcional de tienda vive en `StorePalette` y los ajustes de apariencia. El adaptador `store-palette.css` consume variables `--store-{sección}-{rol}` únicamente cuando el administrador guarda una paleta; el panel Filament y los correos conservan sus colores propios.
+
 ## Do's and Don'ts
 
 - Priorizar nombres y acciones claros sobre decoración.

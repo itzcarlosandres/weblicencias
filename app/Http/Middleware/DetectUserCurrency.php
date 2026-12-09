@@ -43,22 +43,13 @@ class DetectUserCurrency
 
         // Check if currency is already set in session
         if (!session()->has('currency')) {
+            session(['currency' => $request->isMethod('GET') && ! $request->is('currency/*') ? CurrencyService::detectCurrency($request->ip()) : 'COP']);
+        }
+
+        if (session('currency') === 'COP') {
             try {
-                $ip = $request->ip();
-                // We'll use the ipapi.co directly inside CurrencyService
-                $country = 'US';
-                if ($ip !== '127.0.0.1' && $ip !== '::1') {
-                    $response = \Illuminate\Support\Facades\Http::timeout(3)->get("https://ipapi.co/{$ip}/country/");
-                    $country = $response->successful() ? $response->body() : 'US';
-                }
-                
-                if ($country === 'CO') {
-                    session(['currency' => 'COP']);
-                } else {
-                    session(['currency' => 'USD']);
-                }
-            } catch (\Exception $e) {
-                Log::error('Currency middleware error: ' . $e->getMessage());
+                CurrencyService::getExchangeRateFor('COP');
+            } catch (\Throwable $e) {
                 session(['currency' => 'USD']);
             }
         }

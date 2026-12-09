@@ -217,5 +217,33 @@ class HomeController extends Controller
     {
         return view('pages.help-center');
     }
+
+    public function systemStatus()
+    {
+        $dbOk = true;
+        $activeProducts = 0;
+        try {
+            \Illuminate\Support\Facades\DB::connection()->getPdo();
+            $activeProducts = Product::where('is_active', true)->count();
+        } catch (\Throwable $e) {
+            $dbOk = false;
+        }
+
+        $trmRate = \App\Services\CurrencyService::getExchangeRate('COP');
+        $gateways = [
+            ['name' => 'PayPal', 'enabled' => Setting::get('payment_paypal_enabled', '1') === '1', 'detail' => 'Pagos internacionales en USD'],
+            ['name' => 'Mercado Pago', 'enabled' => Setting::get('payment_mercadopago_enabled', '0') === '1', 'detail' => 'Pagos en COP (Colombia)'],
+            ['name' => 'Wompi', 'enabled' => Setting::get('payment_wompi_enabled', '0') === '1', 'detail' => 'PSE, Nequi y tarjetas en COP'],
+        ];
+
+        $services = [
+            ['name' => 'Tienda y catálogo', 'operational' => $dbOk, 'detail' => $dbOk ? "{$activeProducts} productos activos disponibles" : 'Verificando conexión'],
+            ['name' => 'Entrega automática de licencias', 'operational' => $dbOk, 'detail' => 'Asignación inmediata tras confirmar el pago'],
+            ['name' => 'Tasa oficial TRM (USD/COP)', 'operational' => $trmRate > 0, 'detail' => $trmRate > 0 ? '1 USD = ' . number_format((float) $trmRate, 2, ',', '.') . ' COP' : 'Usando USD como moneda base'],
+            ['name' => 'Área de clientes y tickets', 'operational' => $dbOk, 'detail' => 'Acceso a pedidos, licencias y soporte'],
+        ];
+
+        return view('pages.system-status', compact('services', 'gateways', 'dbOk'));
+    }
 }
 

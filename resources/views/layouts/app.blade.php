@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth {{ \App\Support\StorePalette::configured() ? 'store-palette-enabled' : '' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,6 +59,18 @@
     </style>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if(\App\Support\StorePalette::configured())
+        @php
+            $storePalette = \App\Support\StorePalette::values();
+        @endphp
+        <style>:root {
+            @foreach($storePalette as $section => $colors)
+                @foreach($colors as $role => $color)
+                    --store-{{ $section }}-{{ $role }}: {{ $color }};
+                @endforeach
+            @endforeach
+        }</style>
+    @endif
     @livewireStyles
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome-pro/css/all.min.css') }}">
     {!! \App\Models\Setting::get('header_code') !!}
@@ -145,14 +157,14 @@
             <button @click="close" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10 w-8 h-8 flex items-center justify-center bg-white/50 rounded-full backdrop-blur-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
-            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-8 text-center text-white relative overflow-hidden">
-                <div class="absolute inset-0 bg-white/10 opacity-50 pattern-grid"></div>
-                <h2 class="text-3xl font-black mb-2 relative z-10">{{ $exitPopupTitle }}</h2>
-                <p class="text-blue-100 text-sm relative z-10">{!! $exitPopupText !!}</p>
+            <div class="bg-[#12141a] p-8 text-center text-white relative overflow-hidden">
+                <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 50% 0%, rgba(232, 85, 46, 0.28), transparent 65%);"></div>
+                <h2 class="text-3xl font-black mb-2 relative z-10" style="font-family: 'Bricolage Grotesque', sans-serif;">{{ $exitPopupTitle }}</h2>
+                <p class="text-[#c4c2bc] text-sm relative z-10">{!! $exitPopupText !!}</p>
             </div>
             <div class="p-8 text-center">
                 <div class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-2">Tu código de descuento exclusivo:</div>
-                <div class="bg-gray-100 border-2 border-dashed border-gray-300 rounded-xl py-3 px-6 text-2xl font-black tracking-widest text-gray-800 inline-block mb-6 select-all cursor-pointer hover:border-blue-500 transition-colors" @click="navigator.clipboard.writeText('{{ $exitPopupCoupon }}'); alert('¡Código copiado!')">
+                <div class="bg-[#f7f6f2] border-2 border-dashed border-[#dedcd3] rounded-xl py-3 px-6 text-2xl font-black tracking-widest text-[#e8552e] inline-block mb-6 select-all cursor-pointer hover:border-[#e8552e] transition-colors" @click="navigator.clipboard.writeText('{{ $exitPopupCoupon }}'); alert('¡Código copiado!')">
                     {{ $exitPopupCoupon }}
                 </div>
                 <div class="flex items-center justify-center gap-4 mb-6">
@@ -166,7 +178,7 @@
                         <div class="text-[10px] uppercase font-bold text-gray-400 mt-1">Segundos</div>
                     </div>
                 </div>
-                <button @click="close" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-colors mb-3 shadow-lg shadow-blue-600/30">
+                <button @click="close" class="w-full bg-[#12141a] hover:bg-[#e8552e] text-white font-bold py-3 px-6 rounded-xl transition-colors mb-3 cursor-pointer">
                     ¡Lo quiero!
                 </button>
                 <button @click="close" class="text-sm text-gray-400 hover:text-gray-600 underline">

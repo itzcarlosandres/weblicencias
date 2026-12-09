@@ -53,7 +53,7 @@
     </div>
     
     <div class="flex-1 flex flex-col justify-center">
-        <h3 class="text-base sm:text-lg font-bold text-gray-800 line-clamp-2 mb-2 group-hover:text-blue-600 transition-colors leading-snug">{{ $product->name }}</h3>
+        <h3 class="text-base sm:text-lg font-bold text-[#12141a] line-clamp-2 mb-2 group-hover:text-[#e8552e] transition-colors leading-snug">{{ $product->name }}</h3>
         
         @if($product->description)
         <p class="text-sm text-gray-500 line-clamp-2 mb-3 hidden sm:block">{{ Str::limit(strip_tags($product->description), 120) }}</p>
@@ -82,7 +82,7 @@
                 </div>
             </div>
 
-            <button onclick="addCardToCart(event, {{ $product->id }}, this)" class="h-10 px-4 rounded-xl bg-gray-50 border border-gray-200/80 text-gray-600 hover:text-white hover:bg-blue-600 hover:border-blue-600 font-medium transition-all flex items-center justify-center shadow-sm relative z-20 shrink-0 group/btn gap-2" title="Añadir al carrito">
+            <button onclick="addCardToCart(event, {{ $product->id }}, this)" class="h-10 px-4 rounded-full bg-[#12141a] text-white hover:bg-[#e8552e] font-bold transition-colors flex items-center justify-center relative z-20 shrink-0 group/btn gap-2 cursor-pointer" title="Añadir al carrito">
                 <i class="fa-solid fa-cart-shopping text-sm transition-transform group-hover/btn:scale-110"></i>
                 <span class="text-sm hidden sm:block">Añadir</span>
             </button>
@@ -111,7 +111,7 @@
     </div>
     
     <div class="flex-1 flex flex-col px-0.5 sm:px-0">
-        <h3 class="text-[13px] sm:text-sm font-bold text-gray-800 line-clamp-2 mb-1.5 group-hover:text-blue-600 transition-colors leading-snug">{{ $product->name }}</h3>
+        <h3 class="text-[13px] sm:text-sm font-bold text-[#12141a] line-clamp-2 mb-1.5 group-hover:text-[#e8552e] transition-colors leading-snug">{{ $product->name }}</h3>
         <div class="text-[9px] sm:text-[10px] text-gray-400 mb-2.5 flex items-center gap-1 uppercase tracking-wider font-semibold">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span> Global
         </div>
@@ -132,7 +132,7 @@
             </div>
 
             {{-- Cart Button --}}
-            <button onclick="addCardToCart(event, {{ $product->id }}, this)" class="w-8 h-8 rounded-full bg-gray-50 border border-gray-200/80 text-gray-500 hover:text-blue-600 hover:bg-blue-50 hover:border-blue-200 transition-all flex items-center justify-center shadow-sm relative z-20 shrink-0 group/btn" title="Añadir al carrito">
+            <button onclick="addCardToCart(event, {{ $product->id }}, this)" class="w-8 h-8 rounded-full bg-[#f7f6f2] border border-[#dedcd3] text-[#535862] hover:text-white hover:bg-[#e8552e] hover:border-[#e8552e] transition-all flex items-center justify-center relative z-20 shrink-0 group/btn cursor-pointer" title="Añadir al carrito">
                 <i class="fa-solid fa-cart-shopping text-xs transition-transform group-hover/btn:scale-110"></i>
             </button>
         </div>

@@ -70,6 +70,29 @@ class CheckoutController extends Controller
 
     public function process(Request $request)
     {
+        $paymentMethod = $request->input('payment_method', 'paypal');
+        $mercadopagoRate = null;
+        if ($paymentMethod === 'mercadopago') {
+            if (\App\Models\Setting::get('payment_mercadopago_enabled', '0') != '1' || ! \App\Models\Setting::get('mercadopago_access_token', env('MERCADOPAGO_ACCESS_TOKEN')) || ! \App\Models\Setting::get('mercadopago_webhook_secret')) {
+                return back()->with('error', 'Mercado Pago no está disponible en este momento.');
+            }
+            if (\App\Services\CurrencyService::getCurrency() !== 'COP') {
+                return back()->with('error', 'Mercado Pago Colombia cobra en COP. Selecciona COP para revisar el total antes de pagar.');
+            }
+            $today = now('America/Bogota')->toDateString();
+            $rate = (float) \App\Models\Setting::get('trm_official_rate', 0);
+            if ($rate <= 0 || \App\Models\Setting::get('trm_valid_from', '') > $today || \App\Models\Setting::get('trm_valid_until', '') < $today) {
+                return back()->with('error', 'La TRM oficial no está vigente. Inténtalo más tarde.');
+            }
+            try {
+                if (abs(\App\Services\CurrencyService::getExchangeRateFor('COP') - $rate) > 0.000001) {
+                    return back()->with('error', 'La tasa cambió. Recarga el checkout y revisa el total antes de pagar.');
+                }
+            } catch (\Throwable $e) {
+                return back()->with('error', 'La tasa COP no está disponible. Inténtalo más tarde.');
+            }
+            $mercadopagoRate = $rate;
+        }
         $cart = $this->cartService->getCart();
 
         if (empty($cart)) {
@@ -82,8 +105,6 @@ class CheckoutController extends Controller
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
-
-        $paymentMethod = $request->input('payment_method', 'paypal');
 
         // Handle points redemption
         $pointsToRedeemInput = (int) $request->input('redeem_points', 0);
@@ -182,6 +203,11 @@ class CheckoutController extends Controller
         $order->update(['payment_method' => $paymentMethod]);
 
         if ($paymentMethod === 'mercadopago') {
+            $order->forceFill([
+                'mercadopago_currency' => 'COP',
+                'mercadopago_exchange_rate' => $mercadopagoRate,
+                'mercadopago_amount_cents' => (int) round((float) $order->total * $mercadopagoRate) * 100,
+            ])->save();
             return redirect()->route('checkout.mercadopago', ['order' => $order->id]);
         }
 

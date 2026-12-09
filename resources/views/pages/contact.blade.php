@@ -5,18 +5,18 @@
 
 @section('content')
 <style>
-    body { background-color: #f5f5f5 !important; color: #333 !important; }
+    body { background-color: #f5f4f0 !important; color: #12141a !important; }
     
     /* Input float label and transitions */
     .form-input-container {
         position: relative;
     }
     .form-input {
-        transition: all 0.3s ease;
+        transition: all 0.25s ease;
     }
     .form-input:focus {
-        border-color: #2563eb;
-        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        border-color: #e8552e;
+        box-shadow: 0 0 0 3px rgba(232, 85, 46, 0.16);
     }
     
     /* Sliding Grid Animation for Hero */
@@ -29,32 +29,24 @@
     }
 </style>
 
-<!-- Hero Section (Estilo Dark Matte premium coordinado con la Home) -->
-<section class="relative bg-[#09090b] pt-16 pb-20 overflow-hidden border-b border-zinc-900">
-    <!-- Grid Pattern Background -->
-    <div class="absolute inset-0 opacity-[0.02] animate-grid-slide" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 40px 40px;"></div>
-    
-    <!-- Decorative glow -->
-    <div class="absolute top-1/2 left-1/4 -translate-y-1/2 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-0 right-1/4 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Hero Section -->
+<section class="relative bg-[#12141a] pt-14 pb-20 overflow-hidden border-b border-white/10">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 82% 25%, rgba(232, 85, 46, 0.22), transparent 45%);"></div>
 
     <div class="max-w-[1200px] mx-auto px-4 relative z-10 text-center md:text-left">
         <!-- Breadcrumbs -->
-        <nav class="flex justify-center md:justify-start items-center gap-2 mb-6 text-xs font-bold uppercase tracking-wider text-zinc-500">
-            <a href="{{ route('home') }}" class="hover:text-blue-400 transition-colors">Inicio</a>
+        <nav class="flex justify-center md:justify-start items-center gap-2 mb-6 text-xs font-bold uppercase tracking-wider text-[#8c8e96]">
+            <a href="{{ route('home') }}" class="hover:text-[#f9af69] transition-colors">Inicio</a>
             <span>/</span>
-            <span class="text-blue-500">Contacto</span>
+            <span class="text-[#f9af69]">Contacto</span>
         </nav>
         
         <div class="max-w-3xl">
-            <span class="px-3 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-[10px] font-black tracking-wider uppercase border border-blue-500/20 inline-flex items-center gap-2 mb-4">
-                <i class="fa-solid fa-headset animate-pulse"></i> SOPORTE GLOBAL 24/7
-            </span>
             <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4" style="font-family: 'Bricolage Grotesque', sans-serif;">
-                ¿Cómo podemos <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400">ayudarte hoy?</span>
+                ¿Cómo podemos ayudarte hoy<span class="text-[#e8552e]">?</span>
             </h1>
-            <p class="text-zinc-400 text-base sm:text-lg font-light leading-relaxed max-w-2xl">
-                Nuestro equipo técnico y de atención al cliente está siempre listo para resolver tus dudas sobre activación de licencias, facturación o soporte post-venta.
+            <p class="text-[#b7b5b1] text-base sm:text-lg leading-relaxed max-w-2xl">
+                Nuestro equipo técnico y de atención al cliente está listo para resolver tus dudas sobre activación de licencias, pedidos o soporte post-venta.
             </p>
         </div>
     </div>
@@ -73,8 +65,8 @@
                 <!-- Email Support Card -->
                 <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.015)] hover:shadow-[0_12px_40px_rgba(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 group">
                     <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold shadow-sm shrink-0" style="background-color: rgba(37, 99, 235, 0.12);">
-                            <i class="fa-solid fa-envelope-open-text text-xl" style="color: #2563eb;"></i>
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold shadow-sm shrink-0 bg-[#fbe9e5] text-[#e8552e]">
+                            <i class="fa-solid fa-envelope-open-text text-xl" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0">
                             <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest">Correo Electrónico</h3>

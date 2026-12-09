@@ -103,7 +103,7 @@
                 <a href="{{ route('customer.dashboard') }}" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold rounded-xl transition-all">
                     Cancelar
                 </a>
-                <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-600/20 hover:shadow-blue-600/30 transition-all">
+                <button type="submit" class="px-6 py-3 bg-[#12141a] hover:bg-[#e8552e] text-white text-sm font-bold rounded-full transition-colors cursor-pointer">
                     Guardar Cambios
                 </button>
             </div>

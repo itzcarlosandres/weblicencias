@@ -14,7 +14,7 @@
     <div x-show="searchOpen" x-transition class="md:hidden bg-[#1a1d29] p-3 border-t border-white/10" style="display: none;">
         <form action="{{ route('products.index') }}" method="GET" class="relative flex items-center w-full h-[44px] bg-white rounded overflow-hidden shadow-inner">
             <input type="text" name="search" placeholder="Busca en TodoKeys..." class="w-full h-full text-sm text-gray-900 focus:outline-none pl-4 placeholder-gray-500 bg-transparent">
-            <button type="submit" class="bg-blue-600 text-white h-full px-5 font-bold text-sm">
+            <button type="submit" class="bg-[#e8552e] text-white h-full px-5 font-bold text-sm">
                 Buscar
             </button>
         </form>
@@ -68,13 +68,13 @@
                 <div class="my-6 border-t border-white/5 mx-3"></div>
 
                 <a href="{{ route('blog.index') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                    <div class="w-9 h-9 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-lg">
+                    <div class="w-9 h-9 rounded-lg bg-[#e8552e]/20 text-[#f9af69] flex items-center justify-center text-lg">
                         <i class="fa-solid fa-newspaper"></i>
                     </div>
                     Blog y Tutoriales
                 </a>
                 <a href="{{ route('contact') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                    <div class="w-9 h-9 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-lg">
+                    <div class="w-9 h-9 rounded-lg bg-[#e8552e]/20 text-[#f9af69] flex items-center justify-center text-lg">
                         <i class="fa-solid fa-envelope"></i>
                     </div>
                     Contacto
@@ -84,19 +84,19 @@
 
                 <div class="px-3 mb-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Moneda</div>
                 <div class="grid grid-cols-2 gap-2 px-3 mb-6">
-                    <a href="?currency=USD" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'USD' ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
+                    <a href="?currency=USD" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'USD' ? 'bg-[#e8552e] text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
                         <img src="https://flagcdn.com/w20/us.png" width="16" class="rounded-sm shadow-sm" alt="USD">
                         USD
                     </a>
-                    <a href="?currency=COP" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'COP' ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
+                    <a href="?currency=COP" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'COP' ? 'bg-[#e8552e] text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
                         <img src="https://flagcdn.com/w20/co.png" width="16" class="rounded-sm shadow-sm" alt="COP">
                         COP
                     </a>
-                    <a href="?currency=MXN" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'MXN' ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
+                    <a href="?currency=MXN" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'MXN' ? 'bg-[#e8552e] text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
                         <img src="https://flagcdn.com/w20/mx.png" width="16" class="rounded-sm shadow-sm" alt="MXN">
                         MXN
                     </a>
-                    <a href="?currency=EUR" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'EUR' ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
+                    <a href="?currency=EUR" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'EUR' ? 'bg-[#e8552e] text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
                         <img src="https://flagcdn.com/w20/eu.png" width="16" class="rounded-sm shadow-sm" alt="EUR">
                         EUR
                     </a>
@@ -132,8 +132,8 @@
                         <div class="w-9 h-9 rounded-lg bg-gray-800 text-gray-400 flex items-center justify-center text-lg"><i class="fa-duotone fa-arrow-right-to-bracket"></i></div>
                         Iniciar Sesión
                     </a>
-                    <a href="{{ route('register') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-blue-400 hover:text-blue-300 hover:bg-blue-600/10 rounded-xl transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-lg"><i class="fa-duotone fa-user-plus"></i></div>
+                    <a href="{{ route('register') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-[#f9af69] hover:text-[#ff9142] hover:bg-[#e8552e]/10 rounded-xl transition-colors">
+                        <div class="w-9 h-9 rounded-lg bg-[#e8552e]/20 text-[#f9af69] flex items-center justify-center text-lg"><i class="fa-duotone fa-user-plus"></i></div>
                         Registrarse
                     </a>
                 @endauth
@@ -149,7 +149,7 @@
 
     <!-- Floating Bottom Navigation (Mobile Only) -->
     <div class="sm:hidden fixed bottom-0 left-0 right-0 bg-[#12141d]/95 backdrop-blur-md border-t border-white/10 z-[60] px-6 py-2.5 flex items-center justify-between pb-safe shadow-[0_-8px_20px_-5px_rgba(0,0,0,0.3)]">
-        <a href="{{ route('home') }}" class="flex flex-col items-center gap-1 {{ request()->routeIs('home') ? 'text-blue-500' : 'text-gray-400 hover:text-gray-200' }} transition-colors">
+        <a href="{{ route('home') }}" class="flex flex-col items-center gap-1 {{ request()->routeIs('home') ? 'text-[#e8552e]' : 'text-gray-400 hover:text-gray-200' }} transition-colors">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
             <span class="text-[9px] font-bold tracking-wide">INICIO</span>
         </a>
@@ -157,13 +157,13 @@
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             <span class="text-[9px] font-bold tracking-wide">BUSCAR</span>
         </button>
-        <a href="{{ route('cart.index') }}" class="flex flex-col items-center gap-1 {{ request()->routeIs('cart.*') ? 'text-blue-500' : 'text-gray-400 hover:text-gray-200' }} transition-colors relative">
+        <a href="{{ route('cart.index') }}" class="flex flex-col items-center gap-1 {{ request()->routeIs('cart.*') ? 'text-[#e8552e]' : 'text-gray-400 hover:text-gray-200' }} transition-colors relative">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             <livewire:layout.cart-count />
             <span class="text-[9px] font-bold tracking-wide">CARRITO</span>
         </a>
         @auth
-        <a href="{{ route('customer.dashboard') }}" class="flex flex-col items-center gap-1 {{ request()->routeIs('customer.*') ? 'text-blue-500' : 'text-gray-400 hover:text-gray-200' }} transition-colors">
+        <a href="{{ route('customer.dashboard') }}" class="flex flex-col items-center gap-1 {{ request()->routeIs('customer.*') ? 'text-[#e8552e]' : 'text-gray-400 hover:text-gray-200' }} transition-colors">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
             <span class="text-[9px] font-bold tracking-wide">CUENTA</span>
         </a>

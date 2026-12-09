@@ -32,9 +32,10 @@ class PayPalController extends Controller
 
     public function createOrder(Request $request)
     {
-        $order = Order::where('user_id', auth()->id())
+        $order = Order::whereKey($request->input('order'))
+            ->where('user_id', auth()->id())
             ->where('status', 'pending')
-            ->latest()
+            ->where('payment_method', 'paypal')
             ->first();
 
         if (!$order) {
@@ -60,14 +61,15 @@ class PayPalController extends Controller
                         "reference_id" => (string)$order->id,
                         "description" => "Pedido #" . $order->order_number,
                         "amount" => [
-                            "currency_code" => session('currency', 'USD'),
-                            "value" => number_format(currency_convert($order->total), 2, '.', '')
+                            "currency_code" => 'USD',
+                            "value" => number_format((float) $order->total, 2, '.', '')
                         ]
                     ]
                 ]
             ]);
 
             if (isset($response['id']) && $response['id'] != null) {
+                $order->update(['payment_id' => $response['id']]);
                 // Find approve link
                 foreach ($response['links'] as $links) {
                     if ($links['rel'] == 'approve') {
@@ -87,13 +89,23 @@ class PayPalController extends Controller
 
     public function captureOrder(Request $request, Order $order, CartService $cartService)
     {
+        abort_unless($order->user_id === auth()->id(), 403);
+        if ($order->status !== 'pending' || $order->payment_method !== 'paypal' || ! $order->payment_id || ! hash_equals((string) $order->payment_id, (string) $request->input('token', ''))) {
+            return redirect()->route('checkout.index')->with('error', 'No se pudo verificar el pedido de PayPal.');
+        }
         $provider = new PayPalClient;
         $provider->setApiCredentials($this->getPayPalConfig());
         $provider->getAccessToken();
         
         $response = $provider->capturePaymentOrder($request['token']);
 
-        if (isset($response['status']) && $response['status'] == 'COMPLETED') {
+        $capture = data_get($response, 'purchase_units.0.payments.captures.0');
+        $expectedAmount = number_format((float) $order->total, 2, '.', '');
+        if (($response['status'] ?? null) === 'COMPLETED'
+            && ($capture['status'] ?? null) === 'COMPLETED'
+            && ($capture['amount']['currency_code'] ?? null) === 'USD'
+            && isset($capture['amount']['value'])
+            && number_format((float) $capture['amount']['value'], 2, '.', '') === $expectedAmount) {
             $order->update([
                 'status' => 'paid',
                 'payment_status' => 'completed',

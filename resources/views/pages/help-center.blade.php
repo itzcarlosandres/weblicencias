@@ -58,7 +58,7 @@
 
 @section('content')
 <style>
-    body { background-color: #f5f5f5 !important; color: #333 !important; }
+    body { background-color: #f5f4f0 !important; color: #12141a !important; }
     
     /* Sliding Grid Animation for Hero */
     @keyframes gridSlide {
@@ -74,20 +74,15 @@
 <div x-data="helpCenterComponent()" class="w-full">
 
     <!-- Hero Search Section -->
-    <section class="relative bg-[#09090b] pt-16 pb-24 overflow-hidden border-b border-zinc-900">
-        <!-- Grid Pattern Background -->
-        <div class="absolute inset-0 opacity-[0.02] animate-grid-slide" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 40px 40px;"></div>
-        
-        <!-- Glow Backdrops -->
-        <div class="absolute top-1/2 left-1/4 -translate-y-1/2 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute bottom-0 right-1/4 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <section class="relative bg-[#12141a] pt-14 pb-20 overflow-hidden border-b border-white/10">
+        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 82% 25%, rgba(232, 85, 46, 0.22), transparent 45%);"></div>
 
         <div class="max-w-[1200px] mx-auto px-4 relative z-10">
             <!-- Breadcrumbs -->
-            <nav class="flex items-center gap-2 mb-6 text-xs font-bold uppercase tracking-wider text-zinc-500">
-                <a href="{{ route('home') }}" class="hover:text-blue-400 transition-colors">Inicio</a>
+            <nav class="flex items-center gap-2 mb-6 text-xs font-bold uppercase tracking-wider text-[#8c8e96]">
+                <a href="{{ route('home') }}" class="hover:text-[#f9af69] transition-colors">Inicio</a>
                 <span>/</span>
-                <span class="text-blue-500">Centro de Ayuda</span>
+                <span class="text-[#f9af69]">Centro de Ayuda</span>
             </nav>
 
             <div class="text-center max-w-2xl mx-auto">

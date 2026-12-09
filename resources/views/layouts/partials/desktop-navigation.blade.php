@@ -5,6 +5,25 @@
         ->with(['children' => fn ($q) => $q->active()->orderBy('order')->withCount(['products' => fn ($q) => $q->where('is_active', true)]),
             'products' => fn ($q) => $q->active()->orderByDesc('sold_count')->latest()->limit(5)])
         ->get();
+    $resolveCategoryIcon = function ($category): string {
+        if ($category->icon && Str::startsWith($category->icon, 'fa-')) {
+            return $category->icon;
+        }
+
+        return match ($category->slug) {
+            'software' => 'fa-solid fa-laptop-code',
+            'windows' => 'fa-brands fa-windows',
+            'office' => 'fa-solid fa-file-lines',
+            'antivirus' => 'fa-solid fa-shield-halved',
+            'juegos' => 'fa-solid fa-gamepad',
+            'steam' => 'fa-brands fa-steam',
+            'xbox' => 'fa-brands fa-xbox',
+            'playstation' => 'fa-brands fa-playstation',
+            'gift-cards' => 'fa-solid fa-gift',
+            'streaming' => 'fa-solid fa-tv',
+            default => 'fa-solid fa-layer-group',
+        };
+    };
 @endphp
 <div class="store-navigation__main">
     <button type="button" class="store-navigation__mobile-toggle" @click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen.toString()" aria-label="Abrir menú"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
@@ -21,19 +40,28 @@
             <template x-if="loading"><p>Buscando productos...</p></template>
             <template x-if="!loading && failed"><p>No se pudo buscar. Inténtalo de nuevo.</p></template>
             <template x-if="!loading && !failed && results.length === 0"><p>No encontramos productos.</p></template>
-            <template x-for="product in results" :key="product.id"><a :href="product.url"><span x-text="product.name"></span><strong x-text="product.formatted_price"></strong></a></template>
+            <template x-for="product in results" :key="product.id">
+                <a class="store-navigation__search-result" :href="product.url" x-data="{ imageFailed: false }">
+                    <span class="store-navigation__search-image" aria-hidden="true">
+                        <img x-show="product.image_url && !imageFailed" :src="product.image_url || null" alt="" x-on:error="imageFailed = true">
+                        <i x-cloak x-show="!product.image_url || imageFailed" class="fa-solid fa-box-open"></i>
+                    </span>
+                    <span class="store-navigation__search-name" x-text="product.name"></span>
+                    <strong x-text="product.formatted_price"></strong>
+                </a>
+            </template>
             <a x-show="results.length" :href="'{{ route('products.index') }}?search=' + encodeURIComponent(query)">Ver todos los resultados →</a>
         </div>
     </div>
     <div class="store-navigation__actions">
         <button type="button" class="store-navigation__icon-action store-navigation__mobile-search" @click="searchOpen = !searchOpen" :aria-expanded="searchOpen.toString()" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         <div class="store-navigation__dropdown" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.stop="open = false">
-            <button type="button" class="store-navigation__action" @click="open = !open" :aria-expanded="open.toString()" aria-label="Cambiar moneda"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>{{ $activeCurrency }}</span><i class="fa-solid fa-chevron-down store-navigation__chevron" aria-hidden="true"></i></button>
+            <button type="button" class="store-navigation__action store-navigation__action--currency" @click="open = !open" :aria-expanded="open.toString()" aria-label="Cambiar moneda"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>{{ $activeCurrency }}</span><i class="fa-solid fa-chevron-down store-navigation__chevron" aria-hidden="true"></i></button>
             <div x-cloak x-show="open" x-transition.opacity class="store-navigation__action-menu">@foreach(['USD' => 'USD ($)', 'COP' => 'COP ($)', 'MXN' => 'MXN ($)', 'EUR' => 'EUR (€)'] as $code => $label)<a href="?currency={{ $code }}" @if($activeCurrency === $code) aria-current="true" @endif>{{ $label }}</a>@endforeach</div>
         </div>
         @auth
         <div class="store-navigation__dropdown store-navigation__account" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.stop="open = false">
-            <button type="button" class="store-navigation__action" @click="open = !open" :aria-expanded="open.toString()"><i class="fa-regular fa-user" aria-hidden="true"></i><span>Mi cuenta</span></button>
+            <button type="button" class="store-navigation__action" @click="open = !open" :aria-expanded="open.toString()"><i class="fa-regular fa-user" aria-hidden="true"></i><span>Mi cuenta</span><i class="fa-solid fa-chevron-down store-navigation__chevron" aria-hidden="true"></i></button>
             <div x-cloak x-show="open" x-transition.opacity class="store-navigation__action-menu"><a href="{{ route('customer.dashboard') }}">Panel de control</a><a href="{{ route('customer.profile') }}">Mi perfil</a><a href="{{ route('customer.orders') }}">Mis pedidos</a><a href="{{ route('customer.wishlist') }}">Favoritos</a><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Cerrar sesión</button></form></div>
         </div>
         @else
@@ -47,18 +75,19 @@
         @foreach($navCategories->take(6) as $category)
         <div class="store-navigation__category-item" @mouseenter="active = {{ $category->id }}">
             <button type="button" @click="active = active === {{ $category->id }} ? null : {{ $category->id }}" :aria-expanded="(active === {{ $category->id }}).toString()" aria-controls="category-menu-{{ $category->id }}">
-                <i class="{{ $category->icon && Str::startsWith($category->icon, 'fa-') ? $category->icon : 'fa-solid fa-layer-group' }}" aria-hidden="true"></i>
+                <i class="{{ $resolveCategoryIcon($category) }}" aria-hidden="true"></i>
                 {{ $category->name }} <i class="fa-solid fa-chevron-down store-navigation__chevron" aria-hidden="true"></i>
             </button>
         </div>
         @endforeach
-        <a href="{{ route('products.index') }}">Todos los productos</a><a href="{{ route('blog.index') }}">Blog</a><a href="{{ route('contact') }}">Contacto</a>
+        <a href="{{ route('products.index') }}"><i class="fa-solid fa-border-all" aria-hidden="true"></i> Todos los productos</a>
+        <a href="{{ route('blog.index') }}"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Blog</a>
     </nav></div>
     @foreach($navCategories->take(6) as $category)
-    <div id="category-menu-{{ $category->id }}" x-cloak x-show="active === {{ $category->id }}" x-transition.opacity.duration.150ms class="store-navigation__mega-wrap">
+    <div id="category-menu-{{ $category->id }}" x-cloak x-show="active === {{ $category->id }}" class="store-navigation__mega-wrap">
         <div class="store-navigation__mega">
-            <div class="store-navigation__mega-section"><div class="store-navigation__mega-title"><span><i class="{{ $category->icon && Str::startsWith($category->icon, 'fa-') ? $category->icon : 'fa-solid fa-layer-group' }}" aria-hidden="true"></i></span><div><strong>{{ $category->name }}</strong><small>{{ $category->products_count }} productos</small></div></div><p>Comprar por categoría</p>
-                @foreach($category->children as $child)<a href="{{ route('products.index', ['category' => $child->slug]) }}"><span class="store-navigation__child-icon"><i class="{{ $child->icon && Str::startsWith($child->icon, 'fa-') ? $child->icon : 'fa-solid fa-layer-group' }}" aria-hidden="true"></i></span><span class="store-navigation__child-name">{{ $child->name }}</span><small>{{ $child->products_count }}</small></a>@endforeach
+            <div class="store-navigation__mega-section"><div class="store-navigation__mega-title"><span><i class="{{ $resolveCategoryIcon($category) }}" aria-hidden="true"></i></span><div><strong>{{ $category->name }}</strong><small>{{ $category->products_count }} productos</small></div></div><p>Comprar por categoría</p>
+                @foreach($category->children as $child)<a href="{{ route('products.index', ['category' => $child->slug]) }}"><span class="store-navigation__child-icon"><i class="{{ $resolveCategoryIcon($child) }}" aria-hidden="true"></i></span><span class="store-navigation__child-name">{{ $child->name }}</span><small>{{ $child->products_count }}</small></a>@endforeach
                 <a class="store-navigation__all" href="{{ route('products.index', ['category' => $category->slug]) }}">Ver todo {{ $category->name }} →</a>
             </div>
             <div class="store-navigation__mega-section"><p>Productos destacados</p>

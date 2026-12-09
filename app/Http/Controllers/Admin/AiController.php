@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use App\Models\Setting;
+use Illuminate\Support\Facades\Log;
 
 class AiController extends Controller
 {
@@ -15,17 +16,7 @@ class AiController extends Controller
             'product_name' => 'required|string|max:255',
         ]);
 
-        $apiKey = Setting::get('gemini_api_key');
-
-        if (!$apiKey) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Por favor configura tu API Key de Gemini en Configuración -> Inteligencia Artificial primero.'
-            ], 400);
-        }
-
         $productName = $request->product_name;
-        
         set_time_limit(120);
 
         $prompt = "Actúa como un experto en SEO y Copywriting para una tienda online de licencias y software. Genera el contenido para un producto llamado '{$productName}'. 
@@ -44,87 +35,16 @@ Ejemplo de salida:
   \"meta_description\": \"Adquiere {$productName} con entrega inmediata y garantía. Las mejores ofertas en licencias de software originales.\"
 }";
 
-        try {
-            $response = Http::withoutVerifying()
-                ->withOptions([
-                    'curl' => [
-                        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4
-                    ]
-                ])
-                ->timeout(60)
-                ->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={$apiKey}", [
-                'contents' => [
-                    [
-                        'parts' => [
-                            ['text' => $prompt]
-                        ]
-                    ]
-                ],
-                'generationConfig' => [
-                    'temperature' => 0.7,
-                ]
-            ]);
-
-            if ($response->successful()) {
-                $result = $response->json();
-                
-                if (isset($result['candidates'][0]['content']['parts'][0]['text'])) {
-                    $text = $result['candidates'][0]['content']['parts'][0]['text'];
-                    
-                    // Limpiar markdown si Gemini lo incluye por error
-                    $text = str_replace(['```json', '```'], '', $text);
-                    $text = trim($text);
-
-                    $data = json_decode($text, true);
-
-                    if ($data && isset($data['description'])) {
-                        return response()->json([
-                            'success' => true,
-                            'data' => $data
-                        ]);
-                    } else {
-                        \Illuminate\Support\Facades\Log::error('AI Parsing Error:', [
-                            'text' => $text,
-                            'json_error' => json_last_error_msg()
-                        ]);
-                    }
-                }
-            } else {
-                \Illuminate\Support\Facades\Log::error('AI Request Error:', [
-                    'status' => $response->status(),
-                    'body' => $response->body()
-                ]);
-            }
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al parsear la respuesta de la IA. Por favor intenta de nuevo.'
-            ], 500);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error de conexión con Gemini: ' . $e->getMessage()
-            ], 500);
-        }
+        return $this->completeJsonPrompt($prompt, 'description', 60);
     }
 
     public function generateBlogSeo(Request $request)
     {
-        set_time_limit(120); // Permitir hasta 2 minutos para la respuesta de la IA
+        set_time_limit(120);
 
         $request->validate([
             'blog_title' => 'required|string|max:255',
         ]);
-
-        $apiKey = Setting::get('gemini_api_key');
-
-        if (!$apiKey) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Por favor configura tu API Key de Gemini en Configuración -> Inteligencia Artificial primero.'
-            ], 400);
-        }
 
         $blogTitle = $request->blog_title;
 
@@ -144,83 +64,95 @@ Ejemplo de salida:
   \"meta_description\": \"Aprende todo lo necesario sobre {$blogTitle} con nuestra guía paso a paso. Optimiza tu equipo ahora.\"
 }";
 
-        try {
-            $response = Http::withoutVerifying()
-                ->withOptions([
-                    'curl' => [
-                        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4
-                    ]
-                ])
-                ->timeout(90)
-                ->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={$apiKey}", [
-                'contents' => [
-                    [
-                        'parts' => [
-                            ['text' => $prompt]
-                        ]
-                    ]
-                ],
-                'generationConfig' => [
-                    'temperature' => 0.7,
-                ]
-            ]);
+        return $this->completeJsonPrompt($prompt, 'content', 90);
+    }
 
-            if ($response->successful()) {
-                $result = $response->json();
-                
-                if (isset($result['candidates'][0]['content']['parts'][0]['text'])) {
-                    $text = $result['candidates'][0]['content']['parts'][0]['text'];
-                    
-                    // Clean markdown code blocks if present
-                    $text = preg_replace('/^```json\s*/i', '', $text);
-                    $text = preg_replace('/\s*```$/i', '', $text);
-                    $text = trim($text);
-                    
-                    // Extract JSON from curly braces
-                    $start = strpos($text, '{');
-                    $end = strrpos($text, '}');
-                    
-                    if ($start !== false && $end !== false) {
-                        $jsonString = substr($text, $start, $end - $start + 1);
-                        $data = json_decode($jsonString, true);
+    private function completeJsonPrompt(string $prompt, string $requiredKey, int $timeout): \Illuminate\Http\JsonResponse
+    {
+        $provider = Setting::get('ai_provider', 'gemini') ?: 'gemini';
+        $isDeepSeek = $provider === 'deepseek';
+        $providerName = $isDeepSeek ? 'DeepSeek' : 'Gemini';
+        $apiKey = Setting::get($isDeepSeek ? 'deepseek_api_key' : 'gemini_api_key');
 
-                        if ($data && isset($data['content'])) {
-                            return response()->json([
-                                'success' => true,
-                                'data' => $data
-                            ]);
-                        } else {
-                            \Illuminate\Support\Facades\Log::error('AI Blog Parsing Error:', [
-                                'json_error' => json_last_error_msg(),
-                                'text_snippet' => substr($text, 0, 500),
-                            ]);
-                        }
-                    } else {
-                        \Illuminate\Support\Facades\Log::error('AI Blog No JSON Found:', [
-                            'text' => substr($text, 0, 500)
-                        ]);
-                    }
-                } else {
-                    \Illuminate\Support\Facades\Log::error('AI Blog No Content:', [
-                        'response' => $result
-                    ]);
-                }
-            } else {
-                \Illuminate\Support\Facades\Log::error('AI Blog Request Failed:', [
-                    'status' => $response->status(),
-                    'body' => $response->body()
-                ]);
-            }
-            
+        if (! $apiKey) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error al procesar la IA. Intenta de nuevo.'
-            ], 500);
+                'message' => "Por favor configura tu API Key de {$providerName} en Configuración -> Integraciones primero.",
+            ], 400);
+        }
 
+        try {
+            $client = Http::withoutVerifying()
+                ->withOptions(['force_ip_resolve' => 'v4'])
+                ->timeout($timeout);
+
+            if ($isDeepSeek) {
+                $response = $client->withToken($apiKey)
+                    ->post('https://api.deepseek.com/chat/completions', [
+                        'model' => 'deepseek-chat',
+                        'messages' => [
+                            ['role' => 'system', 'content' => 'Eres un experto en SEO y Copywriting. Responde únicamente con JSON válido, sin markdown.'],
+                            ['role' => 'user', 'content' => $prompt],
+                        ],
+                        'temperature' => 0.7,
+                        'response_format' => ['type' => 'json_object'],
+                    ]);
+                $text = $response->successful()
+                    ? ($response->json()['choices'][0]['message']['content'] ?? null)
+                    : null;
+            } else {
+                $response = $client->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={$apiKey}", [
+                    'contents' => [['parts' => [['text' => $prompt]]]],
+                    'generationConfig' => ['temperature' => 0.7],
+                ]);
+                $text = $response->successful()
+                    ? ($response->json()['candidates'][0]['content']['parts'][0]['text'] ?? null)
+                    : null;
+            }
+
+            if ($response->successful() && is_string($text)) {
+                $cleaned = preg_replace('/^```json\s*/i', '', trim($text));
+                $cleaned = trim((string) preg_replace('/\s*```$/i', '', (string) $cleaned));
+                $start = strpos($cleaned, '{');
+                $end = strrpos($cleaned, '}');
+
+                if ($start !== false && $end !== false && $end >= $start) {
+                    $data = json_decode(substr($cleaned, $start, $end - $start + 1), true);
+                    if (is_array($data) && isset($data[$requiredKey])) {
+                        return response()->json([
+                            'success' => true,
+                            'data' => $data,
+                        ]);
+                    }
+                }
+
+                Log::error("AI ({$providerName}) Parsing Error:", [
+                    'json_error' => json_last_error_msg(),
+                    'text_snippet' => substr($cleaned, 0, 500),
+                ]);
+            } elseif (! $response->successful()) {
+                Log::error("AI ({$providerName}) Request Error:", [
+                    'status' => $response->status(),
+                    'body' => $response->body(),
+                ]);
+
+                $apiError = $response->json('error.message') ?? $response->json('message');
+                if (is_string($apiError) && $apiError !== '') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Error de {$providerName} ({$response->status()}): {$apiError}",
+                    ], 500);
+                }
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => "Error al procesar la respuesta de {$providerName}. Por favor intenta de nuevo.",
+            ], 500);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error de conexión con Gemini: ' . $e->getMessage()
+                'message' => "Error de conexión con {$providerName}: " . $e->getMessage(),
             ], 500);
         }
     }

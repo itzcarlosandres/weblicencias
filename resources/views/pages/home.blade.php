@@ -73,109 +73,142 @@
             $hasFlashSales = \App\Models\Product::where('is_active', true)->where('is_flash_sale', true)->whereNotNull('flash_sale_end')->where('flash_sale_end', '>', now())->exists();
         @endphp
         @if($hasFlashSales)
-        <a href="{{ route('products.flash-sales') }}" class="block mb-10 rounded-2xl p-1 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:-translate-y-1 transition-all group overflow-hidden relative" style="background: linear-gradient(to right, #3b82f6, #2563eb, #1d4ed8);">
-            <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
-            <div class="backdrop-blur-sm rounded-xl py-4 px-6 md:px-10 flex flex-col md:flex-row items-center justify-between gap-4 relative z-10" style="background-color: rgba(10, 10, 10, 0.95);">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-full flex items-center justify-center text-xl shadow-inner border border-blue-500/30">
-                        <i class="fa-solid fa-bolt animate-bounce" style="color: #60a5fa;"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-white font-black text-lg tracking-wide uppercase group-hover:text-blue-400 transition-colors">Ofertas Flash en Curso</h3>
-                        <p class="text-sm" style="color: #9ca3af;">Descuentos extremos por tiempo limitado. ¡No te lo pierdas!</p>
-                    </div>
+        <a href="{{ route('products.flash-sales') }}" class="group mb-12 flex flex-col md:flex-row items-center justify-between gap-4 rounded-2xl bg-[#12141a] border border-[#2c2e36] px-6 py-5 md:px-8 shadow-sm hover:border-[#e8552e] transition-all">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-[#e8552e]/15 border border-[#e8552e]/30 text-[#ff9142] flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-bolt" aria-hidden="true"></i>
                 </div>
-                <div class="flex-shrink-0 px-6 py-2 rounded-full font-black text-sm uppercase tracking-wider group-hover:scale-105 transition-all shadow-md" style="background-color: #2563eb; color: white;">
-                    Ver Ofertas
+                <div>
+                    <h3 class="text-white font-extrabold text-lg tracking-tight group-hover:text-[#f9af69] transition-colors" style="font-family: 'Bricolage Grotesque', sans-serif;">Ofertas Flash en curso</h3>
+                    <p class="text-sm text-[#b7b5b1]">Descuentos especiales por tiempo limitado en licencias seleccionadas.</p>
                 </div>
             </div>
+            <span class="inline-flex items-center gap-2 shrink-0 px-5 py-2.5 rounded-full bg-[#e8552e] group-hover:bg-[#ff6b42] text-white font-bold text-xs uppercase tracking-wider transition-colors">
+                Ver ofertas <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
+            </span>
         </a>
         @endif
         
         @include('pages.partials.home-deals', ['topDeals' => $topDeals])
 
-
-        @include('pages.partials.home-categories')
-
         <!-- Section: Últimos descubiertos -->
-        <div class="mb-14">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-xl font-bold text-gray-900">Últimos descubiertos</h2>
-                <a href="{{ route('products.index') }}" class="text-xs font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-full hover:bg-blue-100 transition-colors">Mostrar más</a>
+        <section class="mb-14" aria-labelledby="latest-products-title">
+            <div class="home-section-heading">
+                <div>
+                    <h2 id="latest-products-title">Últimos descubiertos<span>.</span></h2>
+                    <p>Licencias y productos recién incorporados al catálogo.</p>
+                </div>
+                <a href="{{ route('products.index') }}" class="home-section-heading__more">
+                    Mostrar más <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
+                </a>
             </div>
-            <div class="home-products-grid">
+            <div class="home-products-grid" style="--home-grid-columns: {{ $gridColumns }};">
                 @foreach($latestProducts as $product)
                 <x-home-product-card :product="$product" />
                 @endforeach
             </div>
-        </div>
+        </section>
+
+        @include('pages.partials.home-categories')
 
         <!-- Section: Ofertas de paquetes exclusivos -->
-        <div class="mb-14">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-xl font-bold text-gray-900">Ofertas de paquetes exclusivos</h2>
-                <a href="{{ route('products.index') }}" class="text-xs font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-full hover:bg-blue-100 transition-colors">Mostrar más</a>
+        <section class="mb-14" aria-labelledby="bundle-products-title">
+            <div class="home-section-heading">
+                <div>
+                    <h2 id="bundle-products-title">Ofertas de paquetes exclusivos<span>.</span></h2>
+                    <p>Ahorra más combinando licencias esenciales en un solo pedido.</p>
+                </div>
+                <a href="{{ route('products.index') }}" class="home-section-heading__more">
+                    Mostrar más <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
+                </a>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 @foreach($bundleProducts as $product)
-                <a href="{{ route('products.show', $product->slug) }}" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex gap-4 hover:shadow-lg transition-shadow cursor-pointer group">
-                    <div class="w-24 h-24 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex-shrink-0 flex items-center justify-center text-white font-black text-3xl shadow-inner relative overflow-hidden">
+                <a href="{{ route('products.show', $product->slug) }}" class="bg-white rounded-2xl border border-[#dedcd3] p-4 flex gap-4 hover:-translate-y-0.5 hover:border-[#c8c4b8] hover:shadow-md transition-all group">
+                    <div class="w-24 h-24 bg-[#12141a] rounded-xl flex-shrink-0 flex items-center justify-center text-[#f9af69] font-black text-2xl relative overflow-hidden">
                         @if($product->image)
-                            <img src="{{ asset('storage/' . $product->image) }}" class="w-full h-full object-cover">
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover" loading="lazy">
                         @else
-                            X5
+                            <i class="fa-solid fa-cubes" aria-hidden="true"></i>
                         @endif
-                        <div class="absolute inset-0 bg-white/20 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
                     </div>
-                    <div class="flex-1 flex flex-col justify-center">
-                        <div class="text-[10px] font-bold text-purple-600 mb-1 uppercase tracking-wider bg-purple-50 inline-block px-2 py-0.5 rounded w-fit">Paquete</div>
-                        <h3 class="text-sm font-bold text-gray-900 line-clamp-2 mb-2 group-hover:text-blue-600 transition-colors">{{ $product->name }}</h3>
+                    <div class="flex-1 flex flex-col justify-center min-w-0">
+                        <span class="text-[10px] font-extrabold text-[#b83b1c] mb-1 uppercase tracking-wider bg-[#fbe9e5] inline-block px-2 py-0.5 rounded-full w-fit">Paquete</span>
+                        <h3 class="text-sm font-extrabold text-[#12141a] line-clamp-2 mb-2 group-hover:text-[#e8552e] transition-colors">{{ $product->name }}</h3>
                         <div class="flex items-center gap-2">
                             @if($product->has_discount && $product->effective_discount > 0)
-                            <span class="bg-[#f48024] text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">-{{ round($product->effective_discount) }}%</span>
+                            <span class="bg-[#d8f5df] text-[#267347] text-[10px] font-extrabold px-2 py-0.5 rounded-full">-{{ round($product->effective_discount) }}%</span>
                             @endif
-                            <div class="text-lg font-black text-gray-900">{{ currency_format($product->discounted_price) }}</div>
+                            <div class="text-lg font-extrabold text-[#12141a]" style="font-family: 'Bricolage Grotesque', sans-serif;">{{ currency_format($product->discounted_price) }}</div>
                         </div>
                     </div>
                 </a>
                 @endforeach
             </div>
-        </div>
+        </section>
 
         <!-- Section: Los más vendidos -->
-        <div id="mas-vendidos" class="mb-14">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-xl font-bold text-gray-900">Los más vendidos</h2>
-                <a href="{{ route('products.index', ['sort' => 'best_selling']) }}" class="text-xs font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-full hover:bg-blue-100 transition-colors">Mostrar más</a>
+        <section id="mas-vendidos" class="mb-14" aria-labelledby="bestsellers-title">
+            <div class="home-section-heading">
+                <div>
+                    <h2 id="bestsellers-title">Los más vendidos<span>.</span></h2>
+                    <p>Las licencias favoritas de nuestra comunidad este mes.</p>
+                </div>
+                <a href="{{ route('products.index', ['sort' => 'best_selling']) }}" class="home-section-heading__more">
+                    Mostrar más <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
+                </a>
             </div>
-            <div class="home-products-grid">
+            <div class="home-bestsellers-grid">
                 @foreach($bestsellerProducts as $product)
-                <x-home-product-card :product="$product" :badge="'#' . $loop->iteration . ' HOT'" />
+                @php
+                    $prevPrice = $product->compare_price > $product->discounted_price
+                        ? $product->compare_price
+                        : ($product->price > $product->discounted_price ? $product->price : null);
+                    $disc = $prevPrice ? round((1 - $product->discounted_price / $prevPrice) * 100) : 0;
+                @endphp
+                <article class="home-bestseller-card {{ $loop->first ? 'home-bestseller-card--top' : '' }}">
+                    <a href="{{ route('products.show', $product->slug) }}" class="home-bestseller-card__media" aria-label="Ver {{ $product->name }}">
+                        @if($product->image)
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy">
+                        @else
+                            <span class="home-bestseller-card__pack" aria-hidden="true">
+                                <i class="fa-solid fa-key"></i>
+                                <span>{{ $product->category?->name ?? 'Licencia' }}</span>
+                            </span>
+                        @endif
+                        <span class="home-bestseller-card__rank">#{{ $loop->iteration }}</span>
+                    </a>
+                    <div class="home-bestseller-card__body">
+                        <div>
+                            <div class="home-bestseller-card__meta">
+                                <span class="home-bestseller-card__cat">{{ $product->category?->name ?? 'Licencia digital' }}</span>
+                                @if($disc > 0)
+                                    <span class="home-bestseller-card__discount">−{{ $disc }}%</span>
+                                @endif
+                            </div>
+                            <a href="{{ route('products.show', $product->slug) }}" class="home-bestseller-card__title">{{ $product->name }}</a>
+                        </div>
+                        <div class="home-bestseller-card__footer">
+                            <div class="home-bestseller-card__prices">
+                                <strong>{{ currency_format($product->discounted_price) }}</strong>
+                                @if($prevPrice)
+                                    <del>{{ currency_format($prevPrice) }}</del>
+                                @endif
+                            </div>
+                            <form method="POST" action="{{ route('cart.add') }}">
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="home-bestseller-card__btn" onclick="addCardToCart(event, {{ $product->id }}, this)">
+                                    <i class="fa-solid fa-cart-shopping text-[11px]" aria-hidden="true"></i> Añadir
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
                 @endforeach
             </div>
-        </div>
-
-        <!-- Section: ¿Cuál es tu presupuesto? -->
-        <div class="mb-14">
-            <h2 class="text-xl font-bold text-gray-900 mb-5">¿Cuál es tu presupuesto?</h2>
-            <div class="flex gap-4 overflow-x-auto hide-scrollbar pb-4">
-                <a href="{{ route('products.index', ['max_price' => 5]) }}" class="min-w-[140px] flex-1 bg-white border-2 border-blue-500 rounded-xl px-6 py-4 text-center group hover:bg-blue-500 transition-colors shadow-sm">
-                    <span class="text-blue-600 font-black text-lg group-hover:text-white transition-colors block">HASTA $5</span>
-                </a>
-                <a href="{{ route('products.index', ['max_price' => 10]) }}" class="min-w-[140px] flex-1 bg-white border-2 border-blue-500 rounded-xl px-6 py-4 text-center group hover:bg-blue-500 transition-colors shadow-sm">
-                    <span class="text-blue-600 font-black text-lg group-hover:text-white transition-colors block">HASTA $10</span>
-                </a>
-                <a href="{{ route('products.index', ['max_price' => 15]) }}" class="min-w-[140px] flex-1 bg-white border-2 border-blue-500 rounded-xl px-6 py-4 text-center group hover:bg-blue-500 transition-colors shadow-sm">
-                    <span class="text-blue-600 font-black text-lg group-hover:text-white transition-colors block">HASTA $15</span>
-                </a>
-                <a href="{{ route('products.index', ['max_price' => 20]) }}" class="min-w-[140px] flex-1 bg-white border-2 border-blue-500 rounded-xl px-6 py-4 text-center group hover:bg-blue-500 transition-colors shadow-sm">
-                    <span class="text-blue-600 font-black text-lg group-hover:text-white transition-colors block">HASTA $20</span>
-                </a>
-                <a href="{{ route('products.index', ['min_price' => 20]) }}" class="min-w-[140px] flex-1 bg-white border-2 border-blue-500 rounded-xl px-6 py-4 text-center group hover:bg-blue-500 transition-colors shadow-sm">
-                    <span class="text-blue-600 font-black text-lg group-hover:text-white transition-colors block">MÁS DE $20</span>
-                </a>
-            </div>
-        </div>
+        </section>
 
     </div>
 
@@ -187,9 +220,14 @@
 
 
 <!-- FAQ Section -->
-<div class="bg-white py-20 border-t border-gray-200">
+<div class="bg-white py-20 border-t border-[#dedcd3]">
     <div class="max-w-4xl mx-auto px-4">
-        <h2 class="text-2xl font-bold text-gray-900 mb-8">FAQ</h2>
+        <div class="home-section-heading">
+            <div>
+                <h2>Preguntas frecuentes<span>.</span></h2>
+                <p>Respuestas rápidas sobre licencias, entregas y soporte.</p>
+            </div>
+        </div>
         <div class="space-y-4">
             @php
                 $faqsJson = \App\Models\Setting::get('faq_content', '[]');
@@ -223,7 +261,7 @@
             <details class="group bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl cursor-pointer transition-colors">
                 <summary class="flex justify-between items-center font-bold p-5 text-gray-800 list-none text-sm">
                     <span>{{ $item['question'] }}</span>
-                    <span class="transition-transform duration-300 group-open:rotate-180 text-blue-600">
+                    <span class="transition-transform duration-300 group-open:rotate-180 text-[#e8552e]">
                         <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
                     </span>
                 </summary>

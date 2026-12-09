@@ -1,12 +1,11 @@
-<footer class="bg-[#12141d] border-t border-white/5 mt-20">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+<footer class="store-footer mt-20">
+    <div class="store-footer__glow" aria-hidden="true"></div>
+    <div class="store-footer__inner max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
             <div class="lg:col-span-2">
                 <a href="{{ route('home') }}" class="flex items-center gap-2 mb-4">
-                    <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
-                        </svg>
+                    <div class="w-9 h-9 bg-[#e8552e] rounded-xl flex items-center justify-center text-white">
+                        <i class="fa-solid fa-key text-sm" aria-hidden="true"></i>
                     </div>
                     <span class="text-xl font-black tracking-tight text-white">TodoKeys</span>
                 </a>
@@ -31,7 +30,7 @@
                     <li><a href="{{ route('products.index', ['category' => 'juegos']) }}" class="text-sm text-gray-400 hover:text-white transition-colors">Juegos</a></li>
                     <li><a href="{{ route('products.index', ['category' => 'gift-cards']) }}" class="text-sm text-gray-400 hover:text-white transition-colors">Gift Cards</a></li>
                     <li><a href="{{ route('products.index', ['category' => 'streaming']) }}" class="text-sm text-gray-400 hover:text-white transition-colors">Streaming</a></li>
-                    <li><a href="{{ route('products.index') }}" class="text-sm text-[#f48024] hover:text-[#ff9845] font-bold transition-colors">Ofertas</a></li>
+                    <li><a href="{{ route('products.index') }}" class="text-sm text-[#f9af69] hover:text-[#e8552e] font-bold transition-colors">Ofertas</a></li>
                 </ul>
             </div>
 
@@ -41,7 +40,7 @@
                     <li><a href="{{ route('help-center') }}" class="text-sm text-gray-400 hover:text-white transition-colors">Centro de Ayuda</a></li>
                     <li><a href="{{ route('contact') }}" class="text-sm text-gray-400 hover:text-white transition-colors">Contacto</a></li>
                     <li><a href="{{ route('blog.index') }}" class="text-sm text-gray-400 hover:text-white transition-colors">Blog</a></li>
-                    <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Estado del Sistema</a></li>
+                    <li><a href="{{ route('system-status') }}" class="text-sm text-gray-400 hover:text-white transition-colors">Estado del Sistema</a></li>
                 </ul>
             </div>
 
@@ -91,7 +90,7 @@
                             <span class="text-xs font-bold text-[#009EE3]">Mercado Pago</span>
                         </div>
                         <div class="h-8 px-3 flex items-center bg-white border border-transparent rounded-lg shadow-sm">
-                            <span class="text-xs font-bold text-gray-800">Visa/MC</span>
+                            <span class="text-xs font-bold text-[#12141a]">Wompi</span>
                         </div>
                     </div>
                 </div>

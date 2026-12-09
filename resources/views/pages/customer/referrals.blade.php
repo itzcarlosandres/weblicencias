@@ -11,7 +11,7 @@
 <!-- Estadísticas de referidos -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
     <div class="bg-white rounded-2xl border border-gray-100 p-6 flex items-center gap-4">
-        <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0">
+        <div class="w-12 h-12 bg-[#fbe9e5] text-[#e8552e] rounded-xl flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
         </div>
         <div>
@@ -32,18 +32,19 @@
 </div>
 
 <!-- Referral Link -->
-<div class="mb-8 bg-gradient-to-r from-blue-50 to-blue-100/50 rounded-2xl border border-blue-200/50 p-6">
+<div class="mb-8 bg-white rounded-2xl border border-[#dedcd3] p-6" x-data="{ copied: false }">
     <div class="flex items-start gap-4">
-        <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-link text-white text-xl"></i>
+        <div class="w-12 h-12 bg-[#fbe9e5] text-[#e8552e] rounded-xl flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-link text-xl" aria-hidden="true"></i>
         </div>
         <div class="flex-1 min-w-0">
-            <h4 class="text-[15px] font-bold text-blue-700">Tu Enlace de Invitación</h4>
-            <p class="text-[13px] text-blue-600/70 mt-1">Comparte este enlace en tus redes sociales o envíalo directamente a tus amigos.</p>
+            <h4 class="text-base font-extrabold text-[#12141a]" style="font-family: 'Bricolage Grotesque', sans-serif;">Tu enlace de invitación</h4>
+            <p class="text-[13px] text-[#626773] mt-1">Comparte este enlace en tus redes sociales o envíalo directamente a tus amigos.</p>
             <div class="mt-4 flex flex-col sm:flex-row gap-2">
-                <input type="text" readonly value="{{ route('register', ['ref' => $user->referral_code]) }}" class="flex-1 px-4 py-2.5 bg-white border border-blue-200 rounded-xl text-[13px] font-mono text-gray-600 focus:outline-none" onclick="this.select()">
-                <button onclick="navigator.clipboard.writeText('{{ route('register', ['ref' => $user->referral_code]) }}'); alert('¡Enlace copiado al portapapeles!');" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-bold rounded-xl transition-colors whitespace-nowrap shadow-lg shadow-blue-600/20">
-                    Copiar Enlace
+                <input type="text" readonly value="{{ route('register', ['ref' => $user->referral_code]) }}" class="flex-1 px-4 py-2.5 bg-[#f7f6f2] border border-[#dedcd3] rounded-xl text-[13px] font-mono text-[#12141a] focus:outline-none" onclick="this.select()">
+                <button type="button" @click="navigator.clipboard.writeText('{{ route('register', ['ref' => $user->referral_code]) }}'); copied = true; setTimeout(() => copied = false, 2200)" class="px-6 py-2.5 bg-[#12141a] hover:bg-[#e8552e] text-white text-[13px] font-bold rounded-xl transition-colors whitespace-nowrap cursor-pointer">
+                    <span x-show="!copied">Copiar enlace</span>
+                    <span x-cloak x-show="copied"><i class="fa-solid fa-check mr-1" aria-hidden="true"></i> ¡Copiado!</span>
                 </button>
             </div>
         </div>

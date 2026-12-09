@@ -11,11 +11,14 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -38,32 +41,94 @@ class BlogPostResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Contenido')->schema([
-                TextInput::make('title')->label('Título')->required()->maxLength(255)->suffixAction(
-                    Action::make('generateAi')->label('Generar con IA')->icon('heroicon-o-sparkles')->requiresConfirmation()
-                        ->modalDescription('Se enviará el título al servicio de IA y se reemplazarán el contenido, resumen y SEO.')
-                        ->action(function (Get $get, Set $set): void {
-                            $title = $get('title');
-                            if (! is_string($title) || trim($title) === '') { Notification::make()->title('Escribe primero el título')->warning()->send(); return; }
-                            $response = app(AiController::class)->generateBlogSeo(Request::create('/', 'POST', ['blog_title' => $title]));
-                            $result = $response->getData(true);
-                            if (! ($result['success'] ?? false)) { Notification::make()->title('No se pudo generar el artículo')->body($result['message'] ?? 'Inténtalo de nuevo.')->danger()->send(); return; }
-                            foreach (['content', 'excerpt', 'meta_title', 'meta_description'] as $field) if (isset($result['data'][$field])) $set($field, $result['data'][$field]);
-                            Notification::make()->title('Contenido generado. Revísalo antes de publicar.')->success()->send();
-                        })
-                ),
-                Textarea::make('excerpt')->label('Resumen')->maxLength(500)->rows(3),
-                Textarea::make('content')->label('Contenido (HTML)')->required()->rows(16),
-                FileUpload::make('image')->label('Imagen')->disk('public')->directory('blog')->image()->maxSize(2048),
+            Grid::make(['default' => 1, 'lg' => 3])->schema([
+                Group::make([
+                    Section::make('Artículo')
+                        ->description('Redacta el título, resumen y contenido completo de la guía.')
+                        ->schema([
+                            TextInput::make('title')
+                                ->label('Título')
+                                ->required()
+                                ->maxLength(255)
+                                ->suffixAction(
+                                    Action::make('generateAi')
+                                        ->label('Generar con IA')
+                                        ->icon('heroicon-o-sparkles')
+                                        ->requiresConfirmation()
+                                        ->modalDescription('Se enviará el título al servicio de IA y se reemplazarán el contenido, resumen y SEO.')
+                                        ->action(function (Get $get, Set $set): void {
+                                            $title = $get('title');
+                                            if (! is_string($title) || trim($title) === '') {
+                                                Notification::make()->title('Escribe primero el título')->warning()->send();
+                                                return;
+                                            }
+                                            $response = app(AiController::class)->generateBlogSeo(Request::create('/', 'POST', ['blog_title' => $title]));
+                                            $result = $response->getData(true);
+                                            if (! ($result['success'] ?? false)) {
+                                                Notification::make()->title('No se pudo generar el artículo')->body($result['message'] ?? 'Inténtalo de nuevo.')->danger()->send();
+                                                return;
+                                            }
+                                            foreach (['content', 'excerpt', 'meta_title', 'meta_description'] as $field) {
+                                                if (isset($result['data'][$field])) {
+                                                    $set($field, $result['data'][$field]);
+                                                }
+                                            }
+                                            Notification::make()->title('Contenido generado. Revísalo antes de publicar.')->success()->send();
+                                        })
+                                ),
+                            Textarea::make('excerpt')
+                                ->label('Resumen')
+                                ->maxLength(500)
+                                ->rows(3)
+                                ->helperText('Se muestra en el listado del blog y en la cabecera del artículo.'),
+                            RichEditor::make('content')
+                                ->label('Contenido')
+                                ->required()
+                                ->fileAttachmentsDisk('public')
+                                ->fileAttachmentsDirectory('blog/attachments')
+                                ->minHeight('320px')
+                                ->maxHeight('540px')
+                                ->columnSpanFull(),
+                        ]),
+                ])->columnSpan(['lg' => 2]),
+
+                Group::make([
+                    Section::make('Imagen de portada')
+                        ->description('Opcional. Formato recomendado 16:9.')
+                        ->schema([
+                            FileUpload::make('image')
+                                ->hiddenLabel()
+                                ->disk('public')
+                                ->directory('blog')
+                                ->image()
+                                ->imageEditor()
+                                ->maxSize(2048),
+                        ]),
+                    Section::make('Publicación')
+                        ->description('Visibilidad y fecha de salida.')
+                        ->schema([
+                            Toggle::make('is_published')->label('Publicado'),
+                            DateTimePicker::make('published_at')
+                                ->label('Fecha de publicación')
+                                ->native(false),
+                        ]),
+                    Section::make('Posicionamiento SEO')
+                        ->description('Personaliza cómo aparece en buscadores.')
+                        ->collapsible()
+                        ->schema([
+                            TextInput::make('meta_title')
+                                ->label('Título SEO')
+                                ->maxLength(255)
+                                ->helperText('Recomendado: máximo 60 caracteres.'),
+                            Textarea::make('meta_description')
+                                ->label('Descripción SEO')
+                                ->rows(3)
+                                ->maxLength(500)
+                                ->helperText('Recomendado: máximo 160 caracteres.'),
+                        ]),
+                ])->columnSpan(['lg' => 1]),
             ])->columnSpanFull(),
-            Section::make('Publicación')->schema([
-                Toggle::make('is_published')->label('Publicado'), DateTimePicker::make('published_at')->label('Fecha de publicación'),
-            ]),
-            Section::make('Posicionamiento SEO')->schema([
-                TextInput::make('meta_title')->label('Título SEO')->maxLength(255),
-                Textarea::make('meta_description')->label('Descripción SEO')->maxLength(500),
-            ]),
-        ])->columns(2);
+        ]);
     }
 
     public static function table(Table $table): Table

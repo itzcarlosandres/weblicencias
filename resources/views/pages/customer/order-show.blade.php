@@ -13,19 +13,25 @@
             <h1 class="text-2xl font-extrabold text-text-primary ">Pedido {{ $order->order_number }}</h1>
             <p class="text-sm text-text-secondary mt-1">Realizado el {{ $order->created_at->format('d \d\e M \d\e Y, H:i') }}</p>
         </div>
-        <span class="badge text-sm px-4 py-1.5
-            {{ $order->status === 'delivered' ? 'badge-success' : '' }}
-            {{ $order->status === 'pending' ? 'badge-warning' : '' }}
-            {{ $order->status === 'cancelled' ? 'badge-danger' : '' }}
-            {{ !in_array($order->status, ['delivered', 'pending', 'cancelled']) ? 'bg-primary-100 text-primary-700' : '' }}">
-            @if($order->status === 'delivered') Entregado
-            @elseif($order->status === 'pending') Pendiente
-            @elseif($order->status === 'processing') Procesando
-            @elseif($order->status === 'paid') Pagado
-            @elseif($order->status === 'cancelled') Cancelado
-            @elseif($order->status === 'refunded') Reembolsado
-            @endif
-        </span>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('customer.orders.receipt', $order) }}" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#dedcd3] bg-white text-xs font-bold text-[#12141a] hover:border-[#12141a] hover:bg-[#12141a] hover:text-white transition-colors">
+                <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Comprobante
+            </a>
+            <span class="badge text-sm px-4 py-1.5
+                {{ $order->status === 'delivered' ? 'badge-success' : '' }}
+                {{ $order->status === 'pending' ? 'badge-warning' : '' }}
+                {{ $order->status === 'cancelled' ? 'badge-danger' : '' }}
+                {{ !in_array($order->status, ['delivered', 'pending', 'cancelled']) ? 'bg-primary-100 text-primary-700' : '' }}">
+                @if($order->status === 'delivered') Entregado
+                @elseif($order->status === 'pending') Pendiente
+                @elseif($order->status === 'processing') Procesando
+                @elseif($order->status === 'paid') Pagado
+                @elseif($order->status === 'cancelled') Cancelado
+                @elseif($order->status === 'refunded') Reembolsado
+                @endif
+            </span>
+        </div>
     </div>
 </div>
 

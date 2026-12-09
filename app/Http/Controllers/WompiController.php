@@ -8,6 +8,7 @@ use App\Services\WompiService;
 use App\Services\CartService;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 
 class WompiController extends Controller
 {
@@ -27,21 +28,24 @@ class WompiController extends Controller
         }
 
         $publicKey = $this->wompiService->getPublicKey();
-        if (!$publicKey) {
+        if (! $publicKey || ! Setting::get('wompi_integrity_secret') || ! Setting::get('wompi_events_secret') || ! Setting::get('wompi_private_key')) {
             return redirect()->route('checkout.index')->with('error', 'La pasarela de Wompi no está configurada.');
         }
-
-        // Convertir siempre a COP
-        $amountInCop = currency_convert($order->total); // But wait, currency_convert depends on current session!
-        // We need to force conversion to COP if session is USD!
-        if (current_currency() !== 'COP') {
-            $amountInCop = $order->total * \App\Services\CurrencyService::getExchangeRate();
-        } else {
-            $amountInCop = $order->total;
+        if ($order->status !== 'pending' || $order->payment_method !== 'wompi') abort(404);
+        if ($order->wompi_amount_in_cents === null) {
+            $rate = \App\Services\CurrencyService::getExchangeRate();
+            if (Setting::get('trm_valid_from', '') > now('America/Bogota')->toDateString() || Setting::get('trm_valid_until', '') < now('America/Bogota')->toDateString()) return redirect()->route('checkout.index')->with('error', 'La TRM oficial no está vigente; inténtalo más tarde.');
+            $rate = (float) Setting::get('trm_official_rate', 0);
+            if ($rate <= 0) return redirect()->route('checkout.index')->with('error', 'No hay una tasa de cambio disponible.');
+            $amount = (int) round((float) $order->total * $rate) * 100;
+            if ($amount <= 0) return redirect()->route('checkout.index')->with('error', 'El importe del pedido no es válido.');
+            Order::whereKey($order->id)->whereNull('wompi_amount_in_cents')->update(['wompi_amount_in_cents' => $amount, 'wompi_exchange_rate' => $rate]);
+            $order->refresh();
         }
+        $amountInCop = $order->wompi_amount_in_cents / 100;
 
         $signature = $this->wompiService->generateSignature((string) $order->id, $amountInCop, 'COP');
-        $amountInCents = round($amountInCop * 100);
+        $amountInCents = (int) $order->wompi_amount_in_cents;
 
         return view('pages.wompi_checkout', compact('order', 'publicKey', 'amountInCents', 'signature'));
     }
@@ -64,26 +68,27 @@ class WompiController extends Controller
         $eventsSecret = Setting::get('wompi_events_secret', '');
 
         // Verify signature
-        if ($signature && isset($signature['properties']) && isset($signature['checksum']) && $eventsSecret) {
+        $requiredProperties = ['transaction.id', 'transaction.status', 'transaction.amount_in_cents'];
+        if (is_array($signature) && isset($signature['properties'], $signature['checksum']) && is_array($signature['properties']) && $signature['properties'] === $requiredProperties && is_string($signature['checksum']) && is_array($data) && $timestamp && $eventsSecret) {
             $stringToHash = '';
             foreach ($signature['properties'] as $property) {
-                // Property is like "transaction.id", we need to extract from $data
-                $parts = explode('.', $property);
-                $val = $request->input($property); // Laravel input can handle dot notation
-                $stringToHash .= $val;
+                $value = data_get($data, $property);
+                if (! is_string($value) && ! is_numeric($value)) {
+                    return response()->json(['error' => 'Invalid signed property'], 400);
+                }
+                $stringToHash .= $value;
             }
             $stringToHash .= $timestamp . $eventsSecret;
             
             $calculatedChecksum = hash('sha256', $stringToHash);
             
-            if ($calculatedChecksum !== $signature['checksum']) {
+            if (! hash_equals($calculatedChecksum, strtolower($signature['checksum']))) {
                 \Illuminate\Support\Facades\Log::warning('Wompi Webhook: Firma inválida.');
                 return response()->json(['error' => 'Invalid signature'], 400);
             }
         } else {
             \Illuminate\Support\Facades\Log::warning('Wompi Webhook: Faltan parámetros de firma o el secreto no está configurado.');
-            // En producción, esto debería devolver error si se requiere firma estricta.
-            // return response()->json(['error' => 'Missing signature properties'], 400);
+            return response()->json(['error' => 'Missing signature properties'], 400);
         }
         
         if ($event === 'transaction.updated') {
@@ -92,16 +97,27 @@ class WompiController extends Controller
             $orderId = $transaction['reference'];
 
             if ($status === 'APPROVED') {
-                $order = Order::find($orderId);
-                if ($order && !in_array($order->status, ['paid', 'delivered'])) {
-                    $order->update([
-                        'status' => 'paid',
-                        'payment_id' => $transaction['id'],
-                    ]);
-
-                    $deliveryService = app(\App\Services\DeliveryService::class);
-                    $deliveryService->processOrder($order);
+                $privateKey = Setting::get('wompi_private_key');
+                $transactionId = $transaction['id'] ?? null;
+                if (! $privateKey || ! is_string($transactionId) || ! preg_match('/\A[A-Za-z0-9-]+\z/', $transactionId)) return response()->json(['error' => 'Unable to verify transaction'], 503);
+                $expectedEnvironment = $this->wompiService->getEnvironment();
+                if ($request->input('environment') !== $expectedEnvironment) return response()->json(['error' => 'Wrong environment'], 400);
+                $base = $expectedEnvironment === 'test' ? 'https://sandbox.wompi.co' : 'https://production.wompi.co';
+                try {
+                    $response = Http::withToken($privateKey)->acceptJson()->timeout(8)->get($base.'/v1/transactions/'.$transactionId);
+                } catch (\Throwable $e) {
+                    Log::warning('Wompi: no se pudo verificar la transacción.');
+                    return response()->json(['error' => 'Unable to verify transaction'], 503);
                 }
+                if (! $response->successful()) return response()->json(['error' => 'Unable to verify transaction'], 503);
+                $verified = $response->json('data');
+                if (! is_array($verified) || ($verified['id'] ?? null) !== $transactionId || ($verified['status'] ?? null) !== 'APPROVED' || ($verified['currency'] ?? null) !== 'COP') return response()->json(['error' => 'Transaction mismatch'], 400);
+                $reference = (string) ($verified['reference'] ?? '');
+                if ($reference === '' || ! ctype_digit($reference) || $reference !== (string) $orderId) return response()->json(['error' => 'Reference mismatch'], 400);
+                $order = Order::find($reference);
+                if (! $order || $order->payment_method !== 'wompi' || $order->wompi_amount_in_cents === null || ! isset($verified['amount_in_cents']) || (string) $verified['amount_in_cents'] !== (string) $order->wompi_amount_in_cents) return response()->json(['error' => 'Amount mismatch or missing snapshot'], 400);
+                $updated = Order::whereKey($order->id)->where('status', 'pending')->update(['status' => 'paid', 'payment_status' => 'completed', 'payment_id' => $transactionId]);
+                if ($updated || ($order->status === 'paid' && $order->payment_id === $transactionId)) app(\App\Services\DeliveryService::class)->processOrder($order->fresh());
             }
         }
 
