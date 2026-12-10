@@ -41,7 +41,14 @@
 .home-product-card__pack strong { font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
 .home-product-card__discount, .home-product-card__badge { position: absolute; top: 10px; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
 .home-product-card__discount { right: 10px; color: #267347; background: #d8f5df; }
-.home-product-card__badge { left: 10px; color: #fff; background: #1f2023; }
+.home-product-card__badge { left: 10px; display: inline-flex; align-items: center; gap: 5px; color: #fff; background: #1f2023; }
+.home-product-card__badge img { width: 13px; height: 13px; object-fit: contain; flex: none; }
+.home-product-card__badge--orange { background: #e8552e; }
+.home-product-card__badge--red { background: #dc2626; }
+.home-product-card__badge--green { background: #16a34a; }
+.home-product-card__badge--yellow { background: #d97706; }
+.home-product-card__badge--blue { background: #2563eb; }
+.home-product-card__badge--purple { background: #7c3aed; }
 .home-product-card__wishlist { position: absolute; right: 10px; bottom: 10px; display: grid; width: 38px; height: 38px; place-items: center; background: #fff; border: 1px solid #dedcd3; border-radius: 50%; cursor: pointer; }
 .home-product-card__content { display: flex; flex: 1; flex-direction: column; gap: 5px; padding: 0 4px; }
 .home-product-card__rating { min-height: 19px; color: #b57510; font-size: 12.5px; font-weight: 700; }

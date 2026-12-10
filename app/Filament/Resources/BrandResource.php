@@ -27,6 +27,7 @@ class BrandResource extends Resource
     protected static ?string $modelLabel = 'marca';
     protected static ?string $pluralModelLabel = 'marcas';
     protected static ?string $navigationLabel = 'Marcas';
+    protected static ?int $navigationSort = 20;
 
     public static function form(Schema $schema): Schema
     {

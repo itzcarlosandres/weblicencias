@@ -20,7 +20,18 @@
             @endif
         </a>
         @if($discount > 0)<span class="home-product-card__discount">−{{ $discount }}%</span>@endif
-        @if($badge)<span class="home-product-card__badge">{{ $badge }}</span>@endif
+        @if($badge)
+            <span class="home-product-card__badge">{{ $badge }}</span>
+        @elseif($product->badge && $product->badge->is_active)
+            <span class="home-product-card__badge home-product-card__badge--{{ $product->badge->color }}">
+                @if($product->badge->image)
+                    <img src="{{ asset('storage/' . $product->badge->image) }}" alt="">
+                @elseif($product->badge->icon)
+                    <i class="{{ $product->badge->icon }}" aria-hidden="true"></i>
+                @endif
+                <span>{{ $product->badge->name }}</span>
+            </span>
+        @endif
         <livewire:wishlist-button :product="$product" :key="$context.'-wishlist-'.$product->id.'-'.($badge ?? 'latest')" class="home-product-card__wishlist" />
     </div>
     <div class="home-product-card__content">

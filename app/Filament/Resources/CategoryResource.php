@@ -52,6 +52,7 @@ class CategoryResource extends Resource
     protected static ?string $modelLabel = 'categoría';
     protected static ?string $pluralModelLabel = 'categorías';
     protected static ?string $navigationLabel = 'Categorías';
+    protected static ?int $navigationSort = 10;
 
     public static function form(Schema $schema): Schema
     {
