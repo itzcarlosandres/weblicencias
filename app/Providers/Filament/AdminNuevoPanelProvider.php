@@ -37,6 +37,16 @@ class AdminNuevoPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('TodoKeys')
+            ->favicon(function (): string {
+                try {
+                    $favicon = \Illuminate\Support\Facades\Schema::hasTable('settings')
+                        ? \App\Models\Setting::get('favicon')
+                        : null;
+                    return $favicon ? asset('storage/settings/' . $favicon) : asset('favicon.ico');
+                } catch (\Throwable $e) {
+                    return asset('favicon.ico');
+                }
+            })
             ->font('Manrope')
             ->navigationGroups(['Catálogo', 'Ventas', 'Clientes', 'Contenido', 'Sistema'])
             ->userMenuItems([
