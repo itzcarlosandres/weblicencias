@@ -116,8 +116,8 @@
 .product-detail__buy-now:hover { filter: brightness(.94); }
 .product-detail__checkout-note { margin: 0; color: #6d7179; font-size: 11px; line-height: 1.4; text-align: center; }
 .product-detail__buy button:focus-visible, .product-detail__buy input:focus-visible { outline: 3px solid #e8552e; outline-offset: 2px; }
-.product-detail__demand { display: flex; align-items: center; gap: 8px; margin: -4px 0 18px; padding: 10px 12px; border-radius: 10px; background: #fff1e9; color: #a63f22; font-size: 12px; font-weight: 800; }
-.product-detail__demand i { color: #df602e; }
+.product-detail__demand { display: flex; align-items: center; gap: 8px; margin: -24px -24px 18px; padding: 11px 20px; border-radius: 16px 16px 0 0; border-bottom: 1px solid #f7d8cc; background: #fff3ee; color: #d8562b; font-size: 12.5px; font-weight: 800; }
+.product-detail__demand svg { color: #e8552e; flex: none; }
 .product-detail__assurances { display: grid; gap: 11px; margin: 0; padding: 17px 0 0; border-top: 1px solid #e9e7e1; }
 .product-detail__assurances li { display: flex; align-items: center; gap: 10px; color: #434852; font-size: 12px; font-weight: 600; line-height: 1.45; }
 .product-detail__assurance-icon { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #f5f4f0; color: #b64a2a; }

@@ -15,16 +15,16 @@
 
 <div class="product-detail {{ $pageMaxWidth }} mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <!-- Breadcrumb -->
-    <nav class="flex items-center gap-2 text-[11px] text-gray-500 mb-6 font-medium uppercase tracking-wider">
-        <a href="{{ route('home') }}" class="hover:text-blue-600 transition-colors">Inicio</a>
-        <span>></span>
-        <a href="{{ route('products.index') }}" class="hover:text-blue-600 transition-colors">Productos</a>
-        <span>></span>
+    <nav class="flex items-center gap-2 text-[11px] text-[#646a72] mb-6 font-semibold uppercase tracking-wider overflow-x-auto whitespace-nowrap scrollbar-hide pb-1" aria-label="Ruta de navegación">
+        <a href="{{ route('home') }}" class="shrink-0 hover:text-[#e8552e] transition-colors">Inicio</a>
+        <span class="shrink-0" aria-hidden="true">></span>
+        <a href="{{ route('products.index') }}" class="shrink-0 hover:text-[#e8552e] transition-colors">Productos</a>
+        <span class="shrink-0" aria-hidden="true">></span>
         @if($product->category)
-        <a href="{{ route('products.index', ['category' => $product->category->slug]) }}" class="hover:text-blue-600 transition-colors">{{ $product->category->name }}</a>
-        <span>></span>
+        <a href="{{ route('products.index', ['category' => $product->category->slug]) }}" class="shrink-0 hover:text-[#e8552e] transition-colors">{{ $product->category->name }}</a>
+        <span class="shrink-0" aria-hidden="true">></span>
         @endif
-        <span class="text-gray-900">{{ $product->name }}</span>
+        <span class="shrink-0 text-[#12141a]">{{ $product->name }}</span>
     </nav>
 
     <section class="product-detail__hero" aria-label="Detalles del producto">
@@ -113,7 +113,7 @@
         <div class="w-full lg:w-[320px] shrink-0">
             <div class="product-detail__buy bg-white rounded-2xl border border-blue-200 shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-6 sticky top-24">
                 @if(($weeklySales ?? 0) >= 5)
-                    <div class="product-detail__demand"><i class="fa-solid fa-fire" aria-hidden="true"></i><span>En alta demanda esta semana</span></div>
+                    <div class="product-detail__demand"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg><span>En alta demanda esta semana</span></div>
                 @endif
                 <div class="flex items-start justify-between mb-2">
                     <span class="product-detail__price-label">Precio del producto</span>
