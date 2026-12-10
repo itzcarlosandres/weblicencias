@@ -21,130 +21,212 @@
     </div>
 
     <!-- Mobile Sidebar Menu -->
-    <div x-show="mobileOpen" class="fixed inset-0 z-[100] xl:hidden" style="display: none;">
+    @php
+        $mobileBrandText = \App\Models\Setting::get('logo_text') ?: $siteName;
+        $mobileBrandIcon = \App\Models\Setting::get('logo_icon', \App\Support\BrandIconCatalog::DEFAULT_ICON);
+        $mobileBrandMode = \App\Models\Setting::get('logo_mode') ?: ($siteLogo ? 'image' : 'icon_text');
+        $resolveMobileCategoryIcon = function ($category): string {
+            if ($category->icon && Str::startsWith($category->icon, 'fa-')) {
+                return $category->icon;
+            }
+
+            return match ($category->slug) {
+                'software' => 'fa-solid fa-laptop-code',
+                'windows' => 'fa-brands fa-windows',
+                'office' => 'fa-solid fa-file-lines',
+                'antivirus' => 'fa-solid fa-shield-halved',
+                'juegos' => 'fa-solid fa-gamepad',
+                'steam' => 'fa-brands fa-steam',
+                'xbox' => 'fa-brands fa-xbox',
+                'playstation' => 'fa-brands fa-playstation',
+                'gift-cards' => 'fa-solid fa-gift',
+                'streaming' => 'fa-solid fa-tv',
+                default => 'fa-solid fa-layer-group',
+            };
+        };
+    @endphp
+    <div x-show="mobileOpen" class="fixed inset-0 z-[100] xl:hidden" style="display: none;" @keydown.escape.window="mobileOpen = false">
         <!-- Backdrop -->
-        <div x-show="mobileOpen" x-transition.opacity class="fixed inset-0 bg-black/60 backdrop-blur-sm" @click="mobileOpen = false"></div>
-        
+        <div x-show="mobileOpen" x-transition.opacity.duration.250ms class="fixed inset-0 bg-black/65 backdrop-blur-sm" @click="mobileOpen = false"></div>
+
         <!-- Sidebar -->
-        <div x-show="mobileOpen" 
-             x-transition:enter="transition ease-out duration-300 transform" 
-             x-transition:enter-start="-translate-x-full" 
-             x-transition:enter-end="translate-x-0" 
-             x-transition:leave="transition ease-in duration-300 transform" 
-             x-transition:leave-start="translate-x-0" 
-             x-transition:leave-end="-translate-x-full" 
-             class="fixed inset-y-0 left-0 w-[280px] sm:w-[320px] bg-[#12141d] shadow-2xl flex flex-col border-r border-white/10">
-            
-            <div class="p-5 flex items-center justify-between border-b border-white/10 shrink-0">
-                @if($siteLogo)
-                    <img src="{{ asset('storage/settings/' . $siteLogo) }}" alt="{{ $siteName }}" class="h-6 w-auto object-contain">
-                @else
-                    <span class="text-xl font-black text-white tracking-tight">{{ $siteName }}</span>
-                @endif
-                <button @click="mobileOpen = false" class="p-2 text-gray-400 hover:text-white transition-colors bg-white/5 rounded-full">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            
-            <div class="flex-1 overflow-y-auto py-6 px-4 space-y-1">
-                <div class="px-3 mb-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Categorías</div>
-                @php
-                    $colors = ['blue', 'purple', 'green', 'yellow', 'red', 'indigo', 'pink', 'teal'];
-                @endphp
-                @foreach($menuCategories as $index => $category)
-                @php $color = $colors[$index % count($colors)]; @endphp
-                <a href="{{ route('products.index', ['category' => $category->slug]) }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-{{ $color }}-600/10 rounded-xl transition-colors">
-                    <div class="w-9 h-9 rounded-lg bg-{{ $color }}-600/20 text-{{ $color }}-400 flex items-center justify-center text-lg">
-                        @if(Str::startsWith($category->icon, 'fa-'))
-                            <i class="{{ $category->icon }}"></i>
+        <aside
+            x-show="mobileOpen"
+            x-transition:enter="transition ease-out duration-300 transform"
+            x-transition:enter-start="-translate-x-full"
+            x-transition:enter-end="translate-x-0"
+            x-transition:leave="transition ease-in duration-200 transform"
+            x-transition:leave-start="translate-x-0"
+            x-transition:leave-end="-translate-x-full"
+            aria-label="Menú principal móvil"
+            class="tk-mobile-drawer fixed inset-y-0 left-0 w-[min(86vw,340px)] shadow-2xl flex flex-col border-r border-white/10"
+        >
+            <!-- Drawer Header -->
+            <div class="px-5 pt-4 pb-3.5 border-b border-white/[0.08] shrink-0 space-y-3.5">
+                <div class="flex items-center justify-between gap-3">
+                    <a href="{{ route('home') }}" @click="mobileOpen = false" class="inline-flex items-center gap-2.5 text-white no-underline">
+                        @if($siteLogo && $mobileBrandMode === 'image')
+                            <img src="{{ asset('storage/settings/' . $siteLogo) }}" alt="{{ $mobileBrandText }}" class="h-7 w-auto object-contain">
+                        @elseif($siteLogo && $mobileBrandMode === 'image_text')
+                            <img src="{{ asset('storage/settings/' . $siteLogo) }}" alt="" class="h-7 w-auto object-contain">
+                            <span class="font-['Bricolage_Grotesque',sans-serif] text-xl font-extrabold tracking-tight">{{ $mobileBrandText }}</span>
                         @else
-                            {{ $category->icon ?? '📁' }}
+                            <span class="grid w-8 h-8 place-items-center rounded-lg bg-[#e8552e] text-white shrink-0">{!! \App\Support\BrandIconCatalog::svg($mobileBrandIcon, 16) !!}</span>
+                            <span class="font-['Bricolage_Grotesque',sans-serif] text-xl font-extrabold tracking-tight">{{ $mobileBrandText }}</span>
                         @endif
-                    </div>
-                    {{ $category->name }}
-                </a>
-                @endforeach
-
-                <div class="my-6 border-t border-white/5 mx-3"></div>
-
-                <a href="{{ route('blog.index') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                    <div class="w-9 h-9 rounded-lg bg-[#e8552e]/20 text-[#f9af69] flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-newspaper"></i>
-                    </div>
-                    Blog y Tutoriales
-                </a>
-                <a href="{{ route('contact') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                    <div class="w-9 h-9 rounded-lg bg-[#e8552e]/20 text-[#f9af69] flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-envelope"></i>
-                    </div>
-                    Contacto
-                </a>
-
-                <div class="my-6 border-t border-white/5 mx-3"></div>
-
-                <div class="px-3 mb-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Moneda</div>
-                <div class="grid grid-cols-2 gap-2 px-3 mb-6">
-                    <a href="?currency=USD" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'USD' ? 'bg-[#e8552e] text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
-                        <img src="https://flagcdn.com/w20/us.png" width="16" class="rounded-sm shadow-sm" alt="USD">
-                        USD
                     </a>
-                    <a href="?currency=COP" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'COP' ? 'bg-[#e8552e] text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
-                        <img src="https://flagcdn.com/w20/co.png" width="16" class="rounded-sm shadow-sm" alt="COP">
-                        COP
-                    </a>
-                    <a href="?currency=MXN" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'MXN' ? 'bg-[#e8552e] text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
-                        <img src="https://flagcdn.com/w20/mx.png" width="16" class="rounded-sm shadow-sm" alt="MXN">
-                        MXN
-                    </a>
-                    <a href="?currency=EUR" class="flex items-center justify-center gap-2 py-2 text-sm font-bold rounded-lg transition-colors {{ $activeCurrency === 'EUR' ? 'bg-[#e8552e] text-white' : 'bg-gray-800 text-gray-400 hover:text-white' }}">
-                        <img src="https://flagcdn.com/w20/eu.png" width="16" class="rounded-sm shadow-sm" alt="EUR">
-                        EUR
-                    </a>
+
+                    <button
+                        type="button"
+                        @click="mobileOpen = false"
+                        aria-label="Cerrar menú"
+                        class="grid w-9 h-9 place-items-center rounded-xl bg-white/[0.06] border border-white/10 text-[#d6d9e0] hover:text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#e8552e] transition-colors"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
 
-                <div class="px-3 mb-3 text-xs font-bold text-gray-500 uppercase tracking-wider">Mi Cuenta</div>
-                @auth
-                    <a href="{{ route('customer.dashboard') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-gray-800 text-gray-400 flex items-center justify-center text-lg"><i class="fa-duotone fa-user"></i></div>
-                        Panel de Control
-                    </a>
-                    <a href="{{ route('customer.profile') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-gray-800 text-gray-400 flex items-center justify-center text-lg"><i class="fa-solid fa-user-gear"></i></div>
-                        Mi Perfil
-                    </a>
-                    <a href="{{ route('customer.orders') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-gray-800 text-gray-400 flex items-center justify-center text-lg"><i class="fa-duotone fa-box-open"></i></div>
-                        Mis Pedidos
-                    </a>
-                    <a href="{{ route('customer.wishlist') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-gray-800 text-gray-400 flex items-center justify-center text-lg"><i class="fa-duotone fa-heart"></i></div>
-                        Lista de Deseos
-                    </a>
-                    <form method="POST" action="{{ route('logout') }}" class="mt-2">
-                        @csrf
-                        <button type="submit" class="w-full flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-colors">
-                            <div class="w-9 h-9 rounded-lg bg-red-500/10 flex items-center justify-center text-lg"><i class="fa-duotone fa-right-from-bracket"></i></div>
-                            Cerrar Sesión
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-gray-800 text-gray-400 flex items-center justify-center text-lg"><i class="fa-duotone fa-arrow-right-to-bracket"></i></div>
-                        Iniciar Sesión
-                    </a>
-                    <a href="{{ route('register') }}" class="flex items-center gap-4 px-3 py-3.5 text-[15px] font-bold text-[#f9af69] hover:text-[#ff9142] hover:bg-[#e8552e]/10 rounded-xl transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-[#e8552e]/20 text-[#f9af69] flex items-center justify-center text-lg"><i class="fa-duotone fa-user-plus"></i></div>
-                        Registrarse
-                    </a>
-                @endauth
+                <form action="{{ route('products.index') }}" method="GET" role="search" class="flex items-center h-10 rounded-xl bg-[#181b23] border border-white/[0.09] focus-within:border-[#e8552e]/60 px-3 gap-2.5 transition-colors">
+                    <i class="fa-solid fa-magnifying-glass text-xs text-[#8d93a1]" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        name="search"
+                        placeholder="Buscar licencias, software..."
+                        aria-label="Buscar productos"
+                        class="w-full bg-transparent text-[13px] text-[#f4f3ee] placeholder-[#7f8694] focus:outline-none"
+                    >
+                    <button type="submit" aria-label="Buscar" class="text-[#ff9a7d] hover:text-white text-xs font-bold shrink-0">
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </form>
             </div>
-            
-            <div class="p-5 border-t border-white/10 bg-[#1a1d29] shrink-0 mb-[68px] sm:mb-0">
-                <a href="{{ url('/') }}#deals" @click="mobileOpen = false" class="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-[#f48024] to-[#ff9845] text-white text-[15px] font-bold rounded-xl shadow-[0_4px_14px_0_rgba(244,128,36,0.39)] hover:shadow-[0_6px_20px_rgba(244,128,36,0.23)] hover:scale-[1.02] transition-all">
-                    <i class="fa-duotone fa-fire"></i> Top Ofertas
+
+            <!-- Scrollable Content -->
+            <div class="tk-mobile-drawer__scroll flex-1 overflow-y-auto px-4 py-4 space-y-5">
+                <!-- Categorías -->
+                <section aria-label="Categorías">
+                    <div class="flex items-center justify-between px-2 mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-[0.1em] text-[#8d93a1]">Categorías</span>
+                        <a href="{{ route('products.index') }}" @click="mobileOpen = false" class="text-[11px] font-bold text-[#ff9a7d] hover:text-white transition-colors">Ver todo →</a>
+                    </div>
+                    <div class="space-y-0.5">
+                        @foreach($menuCategories as $category)
+                            @php $isCatActive = request('category') === $category->slug; @endphp
+                            <a
+                                href="{{ route('products.index', ['category' => $category->slug]) }}"
+                                @click="mobileOpen = false"
+                                class="tk-mobile-drawer__link {{ $isCatActive ? 'is-active' : '' }}"
+                            >
+                                <span class="tk-mobile-drawer__icon" aria-hidden="true">
+                                    <i class="{{ $resolveMobileCategoryIcon($category) }}"></i>
+                                </span>
+                                <span class="truncate">{{ $category->name }}</span>
+                                <i class="fa-solid fa-chevron-right tk-mobile-drawer__chevron" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+
+                <!-- Explorar -->
+                <section aria-label="Explorar" class="pt-3 border-t border-white/[0.07]">
+                    <div class="px-2 mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#8d93a1]">Explorar</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="{{ route('blog.index') }}" @click="mobileOpen = false" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07] text-[13px] font-semibold text-[#d6d9e0] hover:text-white hover:border-white/15 transition-colors">
+                            <i class="fa-solid fa-newspaper text-[#f9af69] text-sm" aria-hidden="true"></i>
+                            <span>Blog</span>
+                        </a>
+                        <a href="{{ route('contact') }}" @click="mobileOpen = false" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07] text-[13px] font-semibold text-[#d6d9e0] hover:text-white hover:border-white/15 transition-colors">
+                            <i class="fa-solid fa-envelope text-[#f9af69] text-sm" aria-hidden="true"></i>
+                            <span>Contacto</span>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Moneda -->
+                <section aria-label="Moneda" class="pt-3 border-t border-white/[0.07]">
+                    <div class="px-2 mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#8d93a1]">Moneda</div>
+                    <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#181b23] border border-white/[0.08]">
+                        @foreach(['USD' => 'us', 'COP' => 'co', 'MXN' => 'mx', 'EUR' => 'eu'] as $code => $flag)
+                            <a
+                                href="?currency={{ $code }}"
+                                @if($activeCurrency === $code) aria-current="true" @endif
+                                class="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-bold transition-colors {{ $activeCurrency === $code ? 'bg-[#e8552e] text-white' : 'text-[#9ca3af] hover:text-white hover:bg-white/[0.05]' }}"
+                            >
+                                <img src="https://flagcdn.com/w20/{{ $flag }}.png" width="14" class="rounded-[2px]" alt="">
+                                <span>{{ $code }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+
+                <!-- Mi Cuenta -->
+                <section aria-label="Mi cuenta" class="pt-3 border-t border-white/[0.07]">
+                    <div class="px-2 mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#8d93a1]">Mi Cuenta</div>
+                    @auth
+                        <div class="p-3 rounded-xl bg-[#181b23] border border-white/[0.08] space-y-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="grid w-9 h-9 place-items-center rounded-lg bg-[#e8552e]/20 border border-[#e8552e]/35 text-[#ff9a7d] font-bold text-sm shrink-0">
+                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-[13px] font-bold text-white truncate">{{ auth()->user()->name }}</p>
+                                    <p class="text-[11px] text-[#8d93a1] truncate">{{ auth()->user()->email }}</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <a href="{{ route('customer.dashboard') }}" @click="mobileOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[12px] font-semibold text-[#d6d9e0] hover:text-white transition-colors">
+                                    <i class="fa-solid fa-gauge-high text-[#8d93a1]" aria-hidden="true"></i>
+                                    <span>Panel</span>
+                                </a>
+                                <a href="{{ route('customer.profile') }}" @click="mobileOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[12px] font-semibold text-[#d6d9e0] hover:text-white transition-colors">
+                                    <i class="fa-solid fa-user-gear text-[#8d93a1]" aria-hidden="true"></i>
+                                    <span>Mi Perfil</span>
+                                </a>
+                                <a href="{{ route('customer.orders') }}" @click="mobileOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[12px] font-semibold text-[#d6d9e0] hover:text-white transition-colors">
+                                    <i class="fa-solid fa-box-open text-[#8d93a1]" aria-hidden="true"></i>
+                                    <span>Pedidos</span>
+                                </a>
+                                <a href="{{ route('customer.wishlist') }}" @click="mobileOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[12px] font-semibold text-[#d6d9e0] hover:text-white transition-colors">
+                                    <i class="fa-solid fa-heart text-[#8d93a1]" aria-hidden="true"></i>
+                                    <span>Favoritos</span>
+                                </a>
+                            </div>
+
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-[12px] font-bold text-red-300 transition-colors">
+                                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                    <span>Cerrar sesión</span>
+                                </button>
+                            </form>
+                        </div>
+                    @else
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="{{ route('login') }}" @click="mobileOpen = false" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/[0.06] border border-white/10 text-[13px] font-bold text-[#f4f3ee] hover:bg-white/10 transition-colors">
+                                <i class="fa-solid fa-arrow-right-to-bracket text-xs" aria-hidden="true"></i>
+                                <span>Ingresar</span>
+                            </a>
+                            <a href="{{ route('register') }}" @click="mobileOpen = false" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#e8552e]/15 border border-[#e8552e]/40 text-[13px] font-bold text-[#ffb29c] hover:bg-[#e8552e]/25 hover:text-white transition-colors">
+                                <i class="fa-solid fa-user-plus text-xs" aria-hidden="true"></i>
+                                <span>Crear cuenta</span>
+                            </a>
+                        </div>
+                    @endauth
+                </section>
+            </div>
+
+            <!-- Drawer Footer -->
+            <div class="p-4 border-t border-white/[0.08] bg-[#14161e] shrink-0 mb-[64px] sm:mb-0">
+                <a href="{{ url('/') }}#deals" @click="mobileOpen = false" class="flex items-center justify-between w-full px-4 py-3.5 bg-[#e8552e] hover:bg-[#d64822] text-white text-[14px] font-extrabold rounded-xl shadow-[0_10px_24px_-8px_rgba(0,0,0,0.65)] transition-colors">
+                    <span class="inline-flex items-center gap-2.5">
+                        <i class="fa-solid fa-fire text-[#fde68a]" aria-hidden="true"></i>
+                        <span>Top Ofertas</span>
+                    </span>
+                    <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
                 </a>
             </div>
-        </div>
+        </aside>
     </div>
 
     <!-- Floating Bottom Navigation (Mobile Only) -->

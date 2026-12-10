@@ -6,9 +6,7 @@ use App\Filament\Widgets\StoreOverview;
 use App\Filament\Widgets\RevenueChart;
 use App\Filament\Widgets\RecentOrders;
 use App\Filament\Widgets\TopProducts;
-use App\Filament\Pages\PendingActivity;
 use App\Filament\Pages\StoreSettings;
-use App\Filament\Resources\ProductResource;
 use Filament\Actions\Action;
 use App\Http\Middleware\SetAdminLocale;
 use Filament\Http\Middleware\Authenticate;
@@ -50,11 +48,9 @@ class AdminNuevoPanelProvider extends PanelProvider
             ->font('Manrope')
             ->navigationGroups(['Catálogo', 'Ventas', 'Clientes', 'Contenido', 'Sistema'])
             ->userMenuItems([
-                Action::make('viewStore')->label('Ver tienda')->icon('heroicon-o-arrow-top-right-on-square')->url(fn () => route('home'))->openUrlInNewTab(),
-                Action::make('createProduct')->label('Crear producto')->icon('heroicon-o-plus-circle')->url(fn () => ProductResource::getUrl('create')),
-                Action::make('pendingActivity')->label('Notificaciones y pendientes')->icon('heroicon-o-bell')->url(fn () => PendingActivity::getUrl()),
                 Action::make('storeSettings')->label('Configuración')->icon('heroicon-o-cog-6-tooth')->url(fn () => StoreSettings::getUrl()),
             ])
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.topbar-actions'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.admin-theme'))
             ->colors(['primary' => Color::hex('#e8552e')])
             ->darkMode(isForced: true)

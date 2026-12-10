@@ -25,6 +25,16 @@ class TicketResource extends Resource
     protected static ?string $pluralModelLabel = 'tickets de soporte';
     protected static ?string $navigationLabel = 'Tickets de soporte';
 
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) static::getModel()::count();
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'danger';
+    }
+
     public static function table(Table $table): Table
     {
         return $table->columns([

@@ -72,8 +72,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/wompi/callback', [\App\Http\Controllers\WompiController::class, 'callback'])->name('wompi.callback');
 });
 
-// Wompi Webhook (outside auth middleware)
+// Wompi & Mercado Pago Webhooks (outside auth middleware)
+Route::get('/webhook/wompi', fn () => response()->json(['status' => 'ok', 'webhook' => 'wompi']))->name('wompi.webhook.status');
 Route::post('/webhook/wompi', [\App\Http\Controllers\WompiController::class, 'webhook'])->name('wompi.webhook')->middleware('throttle:30,1');
+Route::get('/webhook/mercadopago', fn () => response()->json(['status' => 'ok', 'webhook' => 'mercadopago']))->name('mercadopago.webhook.status');
 Route::post('/webhook/mercadopago', [MercadoPagoController::class, 'webhook'])->name('mercadopago.webhook')->middleware('throttle:60,1');
 
 // Socialite Routes

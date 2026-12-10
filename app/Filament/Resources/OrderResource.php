@@ -26,6 +26,16 @@ class OrderResource extends Resource
     protected static ?string $navigationLabel = 'Pedidos';
     public const STATUSES = ['pending' => 'Pendiente', 'processing' => 'Procesando', 'paid' => 'Pagado', 'delivered' => 'Entregado', 'cancelled' => 'Cancelado', 'refunded' => 'Reembolsado'];
 
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) static::getModel()::count();
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'danger';
+    }
+
     public static function table(Table $table): Table
     {
         return $table->columns([

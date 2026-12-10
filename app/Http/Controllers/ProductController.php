@@ -155,9 +155,9 @@ class ProductController extends Controller
             ->map(function ($product) {
                 $product->url = route('products.show', $product->slug);
                 $product->image_url = $product->image ? asset('storage/' . $product->image) : null;
-                $product->formatted_price = str_replace('$', '', $product->formatted_discounted_price);
+                $product->formatted_price = trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('</span>', ' </span>', $product->formatted_discounted_price))));
                 if ($product->has_discount) {
-                    $product->formatted_compare = str_replace('$', '', $product->formatted_compare_price);
+                    $product->formatted_compare = trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('</span>', ' </span>', $product->formatted_compare_price))));
                 }
                 return $product;
             });

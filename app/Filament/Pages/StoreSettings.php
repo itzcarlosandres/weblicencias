@@ -195,7 +195,7 @@ class StoreSettings extends Page
             'Pagos' => [
                 ['PayPal', 'Estado, entorno y credenciales de PayPal.', 'heroicon-o-credit-card', ['payment_paypal_enabled', 'paypal_mode', 'paypal_client_id', 'paypal_client_secret']],
                 ['Mercado Pago', 'Cuenta de Colombia en COP. Configura el webhook de pagos con la URL pública /webhook/mercadopago.', 'heroicon-o-credit-card', ['payment_mercadopago_enabled', 'mercadopago_public_key', 'mercadopago_access_token', 'mercadopago_webhook_secret']],
-                ['Wompi', 'Estado, entorno y credenciales de Wompi.', 'heroicon-o-credit-card', ['payment_wompi_enabled', 'wompi_sandbox_mode', 'wompi_public_key', 'wompi_private_key', 'wompi_events_secret', 'wompi_integrity_secret']],
+                ['Wompi', 'URL de Eventos (Webhook): ' . url('/webhook/wompi') . ' · URL de redirección: ' . url('/wompi/callback'), 'heroicon-o-credit-card', ['payment_wompi_enabled', 'wompi_sandbox_mode', 'wompi_public_key', 'wompi_private_key', 'wompi_events_secret', 'wompi_integrity_secret']],
             ],
             'Integraciones' => [['Inteligencia artificial', 'Selecciona el proveedor activo y configura las credenciales de Gemini o DeepSeek.', 'heroicon-o-puzzle-piece', ['ai_provider', 'gemini_api_key', 'deepseek_api_key']]],
             'Anuncios' => [['Anuncio de tienda', 'Controla el mensaje y su presentación.', 'heroicon-o-megaphone', ['announcement_enabled', 'announcement_mode', 'announcement_text', 'announcement_link', 'announcement_color']]],
