@@ -153,13 +153,17 @@ class ProductController extends Controller
             ->limit(5)
             ->get(['id', 'name', 'slug', 'image', 'price', 'compare_price', 'discount'])
             ->map(function ($product) {
-                $product->url = route('products.show', $product->slug);
-                $product->image_url = $product->image ? asset('storage/' . $product->image) : null;
-                $product->formatted_price = trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('</span>', ' </span>', $product->formatted_discounted_price))));
-                if ($product->has_discount) {
-                    $product->formatted_compare = trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('</span>', ' </span>', $product->formatted_compare_price))));
-                }
-                return $product;
+                $cleanPrice = fn (string $html): string => trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('</span>', ' </span>', $html))));
+
+                return [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'slug' => $product->slug,
+                    'url' => route('products.show', $product->slug),
+                    'image_url' => $product->image ? asset('storage/' . $product->image) : null,
+                    'formatted_price' => $cleanPrice($product->formatted_discounted_price),
+                    'formatted_compare' => $product->has_discount ? $cleanPrice($product->formatted_compare_price) : null,
+                ];
             });
 
         return response()->json($products);
