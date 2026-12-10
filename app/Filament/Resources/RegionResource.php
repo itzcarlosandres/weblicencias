@@ -6,11 +6,14 @@ use App\Filament\Resources\RegionResource\Pages\ManageRegions;
 use App\Models\ProductAttribute;
 use App\Support\CountryCatalog;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -48,7 +51,18 @@ class RegionResource extends Resource
             )->all())->allowHtml()
                 ->searchable()->bulkToggleable()->columns(['default' => 1, 'md' => 3])->required()
                 ->in(CountryCatalog::codes())
-                ->helperText('Selecciona únicamente los países donde el proveedor permite activar el producto.'),
+                ->hintActions([
+                    Action::make('presetLatam')->label('LATAM')->color('gray')->action(fn (Set $set) => $set('countries', CountryCatalog::preset('latam'))),
+                    Action::make('presetEnglish')->label('Habla inglesa')->color('gray')->action(fn (Set $set) => $set('countries', CountryCatalog::preset('english'))),
+                    Action::make('presetNorthAmerica')->label('Norteamérica')->color('gray')->action(fn (Set $set) => $set('countries', CountryCatalog::preset('north_america'))),
+                    Action::make('presetEurope')->label('Europa')->color('gray')->action(fn (Set $set) => $set('countries', CountryCatalog::preset('europe'))),
+                    Action::make('presetAsia')->label('Asia')->color('gray')->action(fn (Set $set) => $set('countries', CountryCatalog::preset('asia'))),
+                    Action::make('presetMiddleEast')->label('Medio Oriente')->color('gray')->action(fn (Set $set) => $set('countries', CountryCatalog::preset('middle_east'))),
+                    Action::make('presetAfrica')->label('África')->color('gray')->action(fn (Set $set) => $set('countries', CountryCatalog::preset('africa'))),
+                    Action::make('presetOceania')->label('Oceanía')->color('gray')->action(fn (Set $set) => $set('countries', CountryCatalog::preset('oceania'))),
+                    Action::make('excludeLatam')->label('Quitar LATAM')->color('danger')->action(fn (Get $get, Set $set) => $set('countries', array_values(array_diff($get('countries') ?? [], CountryCatalog::preset('latam'))))),
+                ])
+                ->helperText('Usa los botones rápidos por región o marca manualmente los países permitidos.'),
         ])->columns(1);
     }
 
