@@ -28,7 +28,7 @@ class ProductAttributeResource extends Resource
     protected static ?string $navigationLabel = 'Atributos';
     protected static ?int $navigationSort = 40;
 
-    private const TYPES = ['region' => 'Región', 'activation_method' => 'Método de activación', 'platform' => 'Plataforma'];
+    private const TYPES = ['region' => 'Región', 'activation_method' => 'Método de activación', 'platform' => 'Plataforma', 'product_type' => 'Tipo de producto'];
     private const PLATFORM_ICONS = [
         'fa-brands fa-windows' => 'Windows', 'fa-brands fa-apple' => 'Apple / macOS / iOS',
         'fa-brands fa-android' => 'Android', 'fa-brands fa-linux' => 'Linux',

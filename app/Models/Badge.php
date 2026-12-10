@@ -10,7 +10,7 @@ class Badge extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'color', 'icon', 'is_active'
+        'name', 'color', 'icon', 'image', 'is_active'
     ];
 
     protected $casts = [

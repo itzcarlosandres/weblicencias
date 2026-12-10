@@ -42,6 +42,7 @@ class ProductResource extends Resource
     protected static ?string $modelLabel = 'producto';
     protected static ?string $pluralModelLabel = 'productos';
     protected static ?string $navigationLabel = 'Productos';
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {
@@ -119,7 +120,16 @@ class ProductResource extends Resource
             Section::make('Organización')->description('Clasifica el producto en tu catálogo.')->schema([
                 Select::make('category_id')->label('Categoría')->relationship('category', 'name')->searchable()->preload()->required(),
                 Select::make('brand_id')->label('Marca')->relationship('brand', 'name')->searchable()->preload(),
-                Select::make('type')->label('Tipo')->options(['license' => 'Licencia', 'software' => 'Software', 'giftcard' => 'Tarjeta de regalo', 'subscription' => 'Suscripción'])->required()->default('license'),
+                Select::make('type')->label('Tipo')->options(function (?Product $record): array {
+                    $defaults = ['license' => 'Licencia', 'software' => 'Software', 'giftcard' => 'Tarjeta de regalo', 'subscription' => 'Suscripción'];
+                    $custom = ProductAttribute::where('type', 'product_type')->orderBy('value')->pluck('value', 'value')->all();
+                    $options = $defaults + $custom;
+                    $current = $record?->type;
+                    if (filled($current) && ! isset($options[$current])) {
+                        $options[$current] = $current;
+                    }
+                    return $options;
+                })->searchable()->required()->default('license')->helperText('Agrega más tipos en Catálogo → Atributos (Tipo de producto).'),
                 Select::make('badge_id')->label('Insignia')->relationship('badge', 'name')->searchable()->preload(),
             ]),
             Section::make('Visibilidad y promociones')->description('Elige dónde destacar este producto.')->schema([

@@ -37,7 +37,7 @@
     <div class="absolute top-0 right-0 bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl z-10 shadow-sm">{{ $badge }}</div>
     @elseif($product->badge)
     <div class="absolute top-3 left-3 sm:top-4 sm:left-4 {{ $badgeColorClass }} text-[10px] font-black tracking-wider px-2 py-1 rounded-lg z-10 shadow-md flex items-center gap-1.5 uppercase">
-        @if($badgeIcon)<i class="{{ $badgeIcon }}"></i>@endif
+        @if($product->badge->image)<img src="{{ asset('storage/' . $product->badge->image) }}" alt="" class="w-3.5 h-3.5 object-contain">@elseif($badgeIcon)<i class="{{ $badgeIcon }}"></i>@endif
         <span>{{ $badgeText }}</span>
     </div>
     @endif
@@ -95,7 +95,7 @@
     <div class="absolute top-0 right-0 bg-red-600 text-white text-[9px] sm:text-[10px] font-bold px-2 py-1 rounded-bl-xl z-10 shadow-sm">{{ $badge }}</div>
     @elseif($product->badge)
     <div class="absolute top-2 left-2 {{ $badgeColorClass }} text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg z-10 shadow-md flex items-center gap-1 sm:gap-1.5 uppercase">
-        @if($badgeIcon)<i class="{{ $badgeIcon }}"></i>@endif
+        @if($product->badge->image)<img src="{{ asset('storage/' . $product->badge->image) }}" alt="" class="w-3 h-3 object-contain">@elseif($badgeIcon)<i class="{{ $badgeIcon }}"></i>@endif
         <span>{{ $badgeText }}</span>
     </div>
     @endif
