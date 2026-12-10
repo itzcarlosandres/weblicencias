@@ -45,3 +45,20 @@
 @media (max-width: 600px) { .palette-preview { padding: 1rem; }.palette-preview__canvas,.palette-preview__grid { grid-template-columns: minmax(0,1fr); }.palette-preview__canvas > .palette-preview__dark { min-height: 3rem; } }
 .product-promotion-toggle:focus-visible { outline:2px solid #ffab31; outline-offset:2px; }
 .product-promotion-toggle:disabled { opacity:.5; cursor:wait; }
+
+.tk-logo-picker { border: 1px solid rgba(255,255,255,.1); border-radius: .75rem; background: #18191e; padding: 1rem; }
+.tk-logo-picker__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; padding-bottom: .75rem; border-bottom: 1px solid rgba(255,255,255,.08); }
+.tk-logo-picker__label { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9ca3af; }
+.tk-logo-picker__preview { display: inline-flex; align-items: center; gap: .6rem; padding: .4rem .85rem; border-radius: .65rem; background: #12141a; border: 1px solid rgba(255,255,255,.12); }
+.tk-logo-picker__preview-badge { width: 1.85rem; height: 1.85rem; border-radius: .5rem; background: #e8552e; color: #fff; display: grid; place-items: center; flex: none; }
+.tk-logo-picker__preview-text { font-size: .92rem; font-weight: 800; color: #f4f3ee; letter-spacing: -.02em; }
+.tk-logo-picker__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .55rem; }
+.tk-logo-picker__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; padding: .7rem .45rem; border-radius: .65rem; border: 1px solid rgba(255,255,255,.09); background: #12141a; color: #d1d5db; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+.tk-logo-picker__item:hover { border-color: rgba(255,255,255,.28); color: #fff; }
+.tk-logo-picker__item.is-selected { border-color: #e8552e; background: rgba(232,85,46,.16); color: #fff; }
+.tk-logo-picker__item-icon { display: grid; place-items: center; color: inherit; }
+.tk-logo-picker__item.is-selected .tk-logo-picker__item-icon { color: #e8552e; }
+.tk-logo-picker__item-name { font-size: .68rem; font-weight: 600; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-logo-picker__item:focus-visible { outline: 2px solid #e8552e; outline-offset: 2px; }
+@media (max-width: 900px) { .tk-logo-picker__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tk-logo-picker__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

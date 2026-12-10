@@ -3,11 +3,25 @@
     <div class="store-footer__inner max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
             <div class="lg:col-span-2">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 mb-4">
-                    <div class="w-9 h-9 bg-[#e8552e] rounded-xl flex items-center justify-center text-white">
-                        <i class="fa-solid fa-key text-sm" aria-hidden="true"></i>
-                    </div>
-                    <span class="text-xl font-black tracking-tight text-white">TodoKeys</span>
+                @php
+                    $footerLogo = \App\Models\Setting::get('logo');
+                    $footerSiteName = \App\Models\Setting::get('site_name', 'TodoKeys');
+                    $footerBrandText = \App\Models\Setting::get('logo_text') ?: $footerSiteName;
+                    $footerBrandIcon = \App\Models\Setting::get('logo_icon', \App\Support\BrandIconCatalog::DEFAULT_ICON);
+                    $footerBrandMode = \App\Models\Setting::get('logo_mode') ?: ($footerLogo ? 'image' : 'icon_text');
+                @endphp
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 mb-4">
+                    @if($footerLogo && $footerBrandMode === 'image')
+                        <img src="{{ asset('storage/settings/' . $footerLogo) }}" alt="{{ $footerBrandText }}" class="max-h-9 w-auto object-contain">
+                    @elseif($footerLogo && $footerBrandMode === 'image_text')
+                        <img src="{{ asset('storage/settings/' . $footerLogo) }}" alt="" class="max-h-9 w-auto object-contain">
+                        <span class="text-xl font-black tracking-tight text-white" style="font-family: 'Bricolage Grotesque', sans-serif;">{{ $footerBrandText }}</span>
+                    @else
+                        <div class="w-9 h-9 bg-[#e8552e] rounded-xl flex items-center justify-center text-white">
+                            {!! \App\Support\BrandIconCatalog::svg($footerBrandIcon, 18) !!}
+                        </div>
+                        <span class="text-xl font-black tracking-tight text-white" style="font-family: 'Bricolage Grotesque', sans-serif;">{{ $footerBrandText }}</span>
+                    @endif
                 </a>
                 <p class="text-sm text-gray-400 mb-6 max-w-sm">Tu tienda de confianza para licencias digitales, software original y gift cards al mejor precio. Entrega instantánea garantizada.</p>
                 <div class="flex gap-3">

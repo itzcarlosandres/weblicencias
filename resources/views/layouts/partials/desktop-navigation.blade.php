@@ -25,10 +25,23 @@
         };
     };
 @endphp
+@php
+    $brandText = \App\Models\Setting::get('logo_text') ?: $siteName;
+    $brandIcon = \App\Models\Setting::get('logo_icon', \App\Support\BrandIconCatalog::DEFAULT_ICON);
+    $brandMode = \App\Models\Setting::get('logo_mode') ?: ($siteLogo ? 'image' : 'icon_text');
+@endphp
 <div class="store-navigation__main">
     <button type="button" class="store-navigation__mobile-toggle" @click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen.toString()" aria-label="Abrir menú"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-    <a href="{{ route('home') }}" class="store-navigation__brand" aria-label="{{ $siteName }}, inicio">
-        @if($siteLogo)<img src="{{ asset('storage/settings/' . $siteLogo) }}" alt="{{ $siteName }}">@else<span class="store-navigation__brand-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span><span>{{ $siteName }}</span>@endif
+    <a href="{{ route('home') }}" class="store-navigation__brand" aria-label="{{ $brandText }}, inicio">
+        @if($siteLogo && $brandMode === 'image')
+            <img src="{{ asset('storage/settings/' . $siteLogo) }}" alt="{{ $brandText }}">
+        @elseif($siteLogo && $brandMode === 'image_text')
+            <img src="{{ asset('storage/settings/' . $siteLogo) }}" alt="">
+            <span>{{ $brandText }}</span>
+        @else
+            <span class="store-navigation__brand-icon">{!! \App\Support\BrandIconCatalog::svg($brandIcon, 18) !!}</span>
+            <span>{{ $brandText }}</span>
+        @endif
     </a>
     <div class="store-navigation__search" x-data="storeSearch()" @click.outside="open = false" @keydown.escape.stop="open = false">
         <form action="{{ route('products.index') }}" method="GET" role="search">

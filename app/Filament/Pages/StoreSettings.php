@@ -3,6 +3,7 @@ namespace App\Filament\Pages;
 
 use App\Http\Controllers\Admin\SettingsController;
 use App\Models\Setting;
+use App\Support\BrandIconCatalog;
 use App\Support\StorePalette;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -38,7 +39,7 @@ class StoreSettings extends Page
     private const GROUPS = [
         'Tienda' => ['general', 'site_name' => 'Nombre de la tienda', 'site_tagline' => 'Lema', 'site_description' => 'Descripción', 'contact_email' => 'Correo de contacto', 'contact_phone' => 'Teléfono', 'contact_whatsapp' => 'WhatsApp', 'currency' => 'Moneda', 'currency_symbol' => 'Símbolo de moneda', 'exchange_rate_cop' => 'Tasa COP', 'footer_text' => 'Texto del pie'],
         'Portada' => ['appearance', 'hero_badge' => 'Etiqueta principal', 'hero_title' => 'Título principal', 'hero_subtitle' => 'Subtítulo', 'hero_description' => 'Descripción principal', 'hero_feature_1' => 'Ventaja 1', 'hero_feature_2' => 'Ventaja 2', 'hero_feature_3' => 'Ventaja 3'],
-        'Diseño' => ['appearance', 'primary_color' => 'Color principal', 'home_grid_columns' => 'Columnas de portada', 'home_featured_count' => 'Productos destacados', 'home_brands_count' => 'Marcas en portada', 'catalog_grid_columns' => 'Columnas del catálogo', 'catalog_layout' => 'Diseño del catálogo', 'product_page_max_width' => 'Ancho de producto', 'product_description_collapse_height' => 'Altura de descripción'],
+        'Diseño' => ['appearance', 'primary_color' => 'Color principal', 'logo_mode' => 'Estilo del logo', 'logo_icon' => 'Ícono del logo', 'logo_text' => 'Texto del logo', 'home_grid_columns' => 'Columnas de portada', 'home_featured_count' => 'Productos destacados', 'home_brands_count' => 'Marcas en portada', 'catalog_grid_columns' => 'Columnas del catálogo', 'catalog_layout' => 'Diseño del catálogo', 'product_page_max_width' => 'Ancho de producto', 'product_description_collapse_height' => 'Altura de descripción'],
         'SEO' => ['seo', 'meta_title' => 'Título SEO', 'meta_description' => 'Descripción SEO', 'meta_keywords' => 'Palabras clave', 'header_code' => 'Código de cabecera'],
         'Correo' => ['emails', 'mail_host' => 'Servidor SMTP', 'mail_port' => 'Puerto', 'mail_username' => 'Usuario SMTP', 'mail_password' => 'Contraseña SMTP', 'mail_encryption' => 'Cifrado', 'mail_from_address' => 'Correo remitente'],
         'Pagos' => ['payment', 'payment_paypal_enabled' => 'PayPal activo', 'paypal_mode' => 'Modo PayPal', 'paypal_client_id' => 'PayPal client ID', 'paypal_client_secret' => 'PayPal client secret', 'payment_mercadopago_enabled' => 'Mercado Pago activo', 'mercadopago_public_key' => 'Mercado Pago clave pública', 'mercadopago_access_token' => 'Mercado Pago token', 'mercadopago_webhook_secret' => 'Mercado Pago firma secreta del webhook', 'payment_wompi_enabled' => 'Wompi activo', 'wompi_sandbox_mode' => 'Wompi modo de pruebas', 'wompi_public_key' => 'Wompi clave pública', 'wompi_private_key' => 'Wompi clave privada', 'wompi_events_secret' => 'Wompi secreto de eventos', 'wompi_integrity_secret' => 'Wompi secreto de integridad'],
@@ -69,6 +70,8 @@ class StoreSettings extends Page
             }
         }
         $data['ai_provider'] ??= 'gemini';
+        $data['logo_mode'] ??= ! empty($data['logo']) ? 'image' : 'icon_text';
+        $data['logo_icon'] ??= BrandIconCatalog::DEFAULT_ICON;
         $this->form->fill($data);
         $this->initialData = $this->form->getState();
     }
@@ -229,10 +232,34 @@ class StoreSettings extends Page
     {
         return [
             Section::make('Identidad de la tienda')
-                ->description('Administra las imágenes que identifican a TodoKeys en la tienda y en el navegador.')
+                ->description('Configura el logo en imagen, un ícono Lucide con texto o ambos combinados.')
                 ->icon('heroicon-o-photo')
                 ->schema([
-                    FileUpload::make('logo')->label('Logo de la tienda')->helperText('Se muestra en la cabecera de la tienda.')->disk('public')->directory('settings')->image()->maxSize(2048),
+                    Select::make('logo_mode')
+                        ->label('Estilo del logo')
+                        ->options([
+                            'icon_text' => 'Ícono Lucide + texto',
+                            'image' => 'Solo imagen',
+                            'image_text' => 'Imagen + texto',
+                        ])
+                        ->default('icon_text')
+                        ->helperText('Elige cómo se muestra tu marca en la tienda.'),
+                    Select::make('logo_icon')
+                        ->label('Ícono del logo (Lucide)')
+                        ->options(BrandIconCatalog::htmlOptions())
+                        ->allowHtml()
+                        ->live()
+                        ->default(BrandIconCatalog::DEFAULT_ICON)
+                        ->searchable()
+                        ->helperText('Se usa en el estilo "Ícono Lucide + texto" o si no hay imagen.'),
+                    TextInput::make('logo_text')
+                        ->label('Texto del logo')
+                        ->live(onBlur: true)
+                        ->placeholder('TodoKeys')
+                        ->maxLength(80)
+                        ->helperText('Déjalo vacío para usar el nombre de la tienda.'),
+                    View::make('filament.pages.logo-icon-preview')->columnSpanFull(),
+                    FileUpload::make('logo')->label('Logo en imagen')->helperText('Se muestra en la cabecera cuando usas imagen.')->disk('public')->directory('settings')->image()->maxSize(2048),
                     FileUpload::make('favicon')->label('Icono del navegador')->helperText('Se muestra en la pestaña del navegador.')->disk('public')->directory('settings')->image()->maxSize(2048),
                 ])->columns(2),
             Section::make('Portada')
