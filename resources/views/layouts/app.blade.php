@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>
-        @hasSection('title')
-            @yield('title') | {{ \App\Models\Setting::get('meta_title') ?: config('app.name', 'TodoKeys') }}
-        @else
-            {{ \App\Models\Setting::get('meta_title') ?: config('app.name', 'TodoKeys') . ' - Licencias Digitales' }}
-        @endif
-    </title>
+    @php
+        $seoSiteName = \App\Models\Setting::get('site_name', config('app.name', 'TodoKeys'));
+        $pageTitle = trim($__env->yieldContent('title'));
+        $documentTitle = $pageTitle !== ''
+            ? (str_contains(strtolower($pageTitle), strtolower($seoSiteName)) ? $pageTitle : "{$pageTitle} | {$seoSiteName}")
+            : (\App\Models\Setting::get('meta_title') ?: "{$seoSiteName} - Licencias Digitales");
+    @endphp
+    <title>{{ $documentTitle }}</title>
     <meta name="description" content="@yield('description', \App\Models\Setting::get('meta_description') ?: 'Compra licencias digitales, software, gift cards y claves de activación al mejor precio. Entrega instantánea y garantía incluida.')">
     @if($keywords = \App\Models\Setting::get('meta_keywords'))
     <meta name="keywords" content="{{ $keywords }}">
