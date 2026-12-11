@@ -15,7 +15,14 @@ class RevenueChart extends ChartWidget
     {
         $labels = [];
         $values = [];
-        $orders = Order::query()->whereIn('status', ['paid', 'delivered'])
+        $orders = Order::query()
+            ->where(function ($query) {
+                $query->whereIn('status', ['paid', 'delivered'])
+                    ->orWhere(function ($q) {
+                        $q->where('status', 'processing')
+                            ->where('payment_status', 'completed');
+                    });
+            })
             ->whereDate('created_at', '>=', now()->subDays(29)->startOfDay())
             ->get(['created_at', 'total']);
 
